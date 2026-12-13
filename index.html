@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.1940";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.1955";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -302,7 +302,7 @@ async function sbSignup(){const c=lval();if(!c.email||c.password.length<6)return
  if(data.session){SB_USER=data.user;afterLogin()}else lmsg("Conta criada. Confirme pelo link que chegou no seu e-mail e depois clique em Entrar.",1)}
 async function sbLogout(){if(!confirm("Sair da conta neste aparelho? Os dados continuam salvos na nuvem."))return;await SB.auth.signOut();["controle-v2","controle-v2-cloud","controle-v2-dirty"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
 function acct(){const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b><button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
-function afterLogin(){hideLogin();acct();try{localStorage.setItem("controle-v2-cloud","1")}catch(e){}cloudInit();folderInit()}
+function afterLogin(){hideLogin();acct();cloudInit();folderInit()}
 async function sbStart(){
  if(!window.supabase){if(typeof setSync=="function")setSync("off","Sem internet: usando os dados guardados neste aparelho.");if(typeof folderInit=="function")folderInit();return}
  SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
