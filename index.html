@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.1955";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2041";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -301,7 +301,7 @@ async function sbSignup(){const c=lval();if(!c.email||c.password.length<6)return
  const{data,error}=await SB.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return lmsg("Não consegui criar a conta: "+error.message);
  if(data.session){SB_USER=data.user;afterLogin()}else lmsg("Conta criada. Confirme pelo link que chegou no seu e-mail e depois clique em Entrar.",1)}
 async function sbLogout(){if(!confirm("Sair da conta neste aparelho? Os dados continuam salvos na nuvem."))return;await SB.auth.signOut();["controle-v2","controle-v2-cloud","controle-v2-dirty"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
-function acct(){const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b><button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
+function acct(){document.body.classList.toggle("cloud",!!SB_USER);const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b><button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
 function afterLogin(){hideLogin();acct();cloudInit();folderInit()}
 async function sbStart(){
  if(!window.supabase){if(typeof setSync=="function")setSync("off","Sem internet: usando os dados guardados neste aparelho.");if(typeof folderInit=="function")folderInit();return}
@@ -322,6 +322,84 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
 async function checkUpd(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const j=await r.json();if(j.v&&j.v!==APPV){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(typeof toast=="function")toast("Nova versão do app. Atualizando…");setTimeout(()=>location.reload(),1500)}}catch(e){}}
 setInterval(checkUpd,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 </script>
+<style id="v2css">/* ===== Ajustes de layout: celular e computador (v2) ===== */
+input,select,textarea,button{font-family:inherit}
+body.cloud #fold{display:none}
+#bnav{display:none}
+.ph span{color:var(--mut)}
+td .pill,td .x{white-space:nowrap}
+
+/* ---------- celular ---------- */
+@media(max-width:700px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  input,select,textarea{font-size:16px!important}
+  #topbar{padding:10px 14px;gap:12px;font-size:16px}
+  #content{padding:12px 12px 18px!important}
+  .ph{margin:0 0 14px;padding-bottom:10px;flex-direction:column;align-items:flex-start;gap:2px}
+  .ph h1{font-size:22px!important;line-height:1.15}
+  .ph span{font-size:13px}
+
+  /* numeros em 2 colunas */
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .kpis .k{padding:10px 11px;min-width:0}
+  .kpis .k small{font-size:11.5px;line-height:1.25;display:block}
+  .kpis .k b{font-size:17px!important;word-break:break-word}
+  .dg4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .dg2,.dg3{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .dk{padding:12px!important;min-width:0}
+  .dk small{font-size:11.5px}
+  .dk b{font-size:17px!important}
+  .dk.big b{font-size:19px!important}
+
+  /* tabelas viram cartoes */
+  .w{overflow:visible!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  .w table{min-width:0!important;width:100%;border-collapse:separate}
+  .w thead{display:none}
+  .w tbody tr{display:block;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:8px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .w tbody td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0!important;border:0!important;text-align:right!important;min-height:0;white-space:normal}
+  .w tbody td+td{border-top:1px dashed var(--bd)!important}
+  .w tbody td::before{content:attr(data-l);flex:0 0 auto;max-width:44%;text-align:left;color:var(--mut);font-size:12.5px;font-weight:600}
+  .w tbody td[data-l=""]::before{display:none}
+  .w tbody td[data-l=""]{justify-content:flex-end}
+  .w tbody td:first-child{font-weight:700;font-size:15.5px;text-align:left!important;justify-content:flex-start}
+  .w tbody td:first-child::before{display:none}
+  .w tbody td[colspan]{display:block;text-align:center!important}
+  .w tbody td[colspan]::before{display:none}
+  .w tbody td .ent,.w tbody td .av{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .w tbody td input[type=number]{width:90px!important}
+
+  /* formularios e barras */
+  .bar,.add{gap:8px!important}
+  .bar>select,.bar>input{flex:1 1 140px;min-width:0}
+  .add>input,.add>select{flex:1 1 140px!important;max-width:none!important;min-width:0}
+  .add>button,.bar>button{flex:1 1 auto}
+  details>summary{padding:2px 0}
+  .tabs{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs>*{flex:0 0 auto}
+  .tabs>span[style*="margin-left:auto"]{margin-left:0!important}
+  .ig,.cg,.sg{gap:10px!important}
+
+  /* barra de navegacao de baixo */
+  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#16222a;border-top:1px solid #0f181e;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+  #bnav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;color:#9db0bc;font-size:11px;font-weight:600;padding:4px 2px;border-radius:10px;position:relative;cursor:pointer}
+  #bnav button svg{width:21px;height:21px}
+  #bnav button.on{color:#fff;background:rgba(194,65,12,.22)}
+  #bnav button.on svg{color:#f59e5b}
+  #bnav em{position:absolute;top:0;right:calc(50% - 22px);background:#c2410c;color:#fff;font-style:normal;font-size:10px;line-height:16px;min-width:16px;padding:0 4px;border-radius:9px}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+  body.mn #bnav{display:none}
+}
+
+/* ---------- computador ---------- */
+@media(min-width:701px){
+  .w table th{position:sticky;top:0;z-index:1}
+  .w tbody tr:hover td{background:rgba(194,65,12,.04)}
+  .kpis .k b{font-variant-numeric:tabular-nums}
+}
+@media print{#bnav,#topbar{display:none!important}}
+</style>
 </head><body><main>
 <aside id="side"><div class="brand"><i></i>Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
 <div id="content"><div id="topbar"><button id="mnu" onclick="document.body.classList.toggle('mn')">☰</button><span>📦 Controle Completo</span></div>
@@ -890,6 +968,16 @@ function draw(keep){document.body.classList.remove("mn");drawNav();
  document.getElementById("view").innerHTML=phd()+V[tab](),estFocus();if(tab=="Preço")calcP();if(keep){const e=document.getElementById("s");if(e){e.focus();e.setSelectionRange(99,99)}}}
 if(!Array.isArray(S.sites)){S.sites=[{id:cid(),n:"BotonFactory",u:"https://created-buttons.vercel.app/",d:"Gerador de folhas de bottons"}];sv()}
 if(!S.camE){[["Camiseta Dry-fit",18,45,"Tamanhos P ao GG"],["Camiseta Poliéster",18,40,"Tamanhos P ao GGG"]].forEach(c=>{if(!S.est.some(e=>e.p.trim().toLowerCase()==c[0].toLowerCase()))S.est.push({p:c[0],co:c[1],q:0,u:c[2],m:0});const m=catM(c[0],1);m.k="Camisetas";m.d=c[3];m.h=0});S.camE=1;sv()}
+// ===== Ajustes de layout (v2): rotulos das tabelas no celular + barra de navegacao de baixo =====
+function rotularTabelas(){document.querySelectorAll("#view .w table").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(th=>th.textContent.trim());t.querySelectorAll("tbody tr").forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(td.tagName!=="TD")return;if(!td.hasAttribute("colspan")||td.colSpan<2)td.setAttribute("data-l",h[i]||"");i+=td.colSpan||1})})})}
+const BNAV=[["Resumo","Resumo"],["Encomendas","Pedidos"],["Produzir","Produzir"],["Caixa","Caixa"]];
+function barraBaixo(){let b=document.getElementById("bnav");if(!b){b=document.createElement("nav");b.id="bnav";document.body.appendChild(b)}
+ const bd={Produzir:S.enc.filter(x=>!x.f).length};
+ b.innerHTML=BNAV.map(([t,l])=>`<button class="${tab==t?"on":""}" onclick="T('${t}');window.scrollTo(0,0)">${ic(IC[t])}<span>${l}</span>${bd[t]?`<em>${bd[t]}</em>`:""}</button>`).join("")
+  +`<button class="${BNAV.some(a=>a[0]==tab)?"":"on"}" onclick="event.stopPropagation();document.body.classList.add('mn')">${ic('<path d="M4 6h16M4 12h16M4 18h16"/>')}<span>Menu</span></button>`}
+const _drawOrig=draw;
+draw=function(k){_drawOrig(k);try{rotularTabelas();barraBaixo()}catch(e){}};
+
 draw();
 sbStart();
 </script></body></html>
