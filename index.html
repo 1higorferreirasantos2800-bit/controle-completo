@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2124";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2130";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -413,6 +413,46 @@ td .pill,td .x{white-space:nowrap}
   .w td .pill{white-space:nowrap}
 }
 @media print{#bnav,#topbar{display:none!important}}
+
+/* ===== Encomendas em formato de comanda (papel) — PC e celular ===== */
+body.tab-enc #view .w{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+body.tab-enc #view .w table{display:block;min-width:0!important;width:100%;border:0}
+body.tab-enc #view .w thead{display:none}
+body.tab-enc #view .w tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 18px;padding:12px 2px 16px}
+body.tab-enc #view .w tbody tr{--pp:#fffdf6;display:flex;flex-direction:column;position:relative;background:var(--pp);color:#22201c;padding:18px 18px 14px;margin:0;border:0!important;border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16));font-family:"Courier New",ui-monospace,Consolas,monospace}
+body.tab-enc #view .w tbody tr::before,body.tab-enc #view .w tbody tr::after{content:"";position:absolute;left:0;right:0;height:8px}
+body.tab-enc #view .w tbody tr::before{top:-8px;background:conic-gradient(from 135deg at top,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
+body.tab-enc #view .w tbody tr::after{bottom:-8px;background:conic-gradient(from -45deg at bottom,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
+body.tab-enc #view .w tbody tr:hover td{background:transparent!important}
+body.tab-enc #view .w tbody td{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;max-width:none!important;box-sizing:border-box;padding:5px 0!important;border:0!important;background:transparent!important;color:inherit;text-align:right!important;font-size:14px;white-space:normal;min-height:0}
+body.tab-enc #view .w tbody td::before{content:attr(data-l);display:block;flex:0 0 auto;max-width:none;color:#857d6f;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left}
+body.tab-enc #view .w tbody td[data-l=""]::before{display:none}
+/* cabecalho: numero, cliente e data */
+body.tab-enc #view .w tbody td:first-child{display:block;text-align:center!important;font-size:19px;font-weight:700;line-height:1.2;padding:0 0 12px!important;margin-bottom:8px;border-bottom:2px dashed #cfc7b6!important}
+body.tab-enc #view .w tbody td:first-child::before{content:attr(data-h);display:block!important;font-size:11px;font-weight:700;letter-spacing:.28em;color:#a59d8e;margin-bottom:6px}
+body.tab-enc #view .w tbody td:first-child::after{content:attr(data-d);display:block;font-size:11.5px;font-weight:400;color:#857d6f;margin-top:4px}
+/* produto e observacao */
+body.tab-enc #view .w tbody td[data-l="Produto"]{display:block;text-align:left!important;font-size:15.5px;font-weight:700;padding-bottom:6px!important}
+body.tab-enc #view .w tbody td[data-l="Produto"]::before{margin-bottom:3px}
+body.tab-enc #view .w tbody td.cd-ds{display:block;text-align:left!important;font-size:13px;font-style:italic;color:#5c564b;padding:0 0 6px!important}
+body.tab-enc #view .w tbody td.cd-ds::before{font-style:normal;margin-bottom:2px}
+/* total em destaque */
+body.tab-enc #view .w tbody td[data-l="Total"]{margin-top:6px;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;font-size:18px;font-weight:700}
+body.tab-enc #view .w tbody td[data-l="Total"]::before{font-size:13px;color:#22201c}
+body.tab-enc #view .w tbody td[data-l="Lucro"]{font-size:12.5px;color:#6f685c;padding-top:0!important}
+/* situacao */
+body.tab-enc #view .w tbody td[data-l="Produção"]{margin-top:6px;padding-top:10px!important;border-top:1px dashed #ddd6c7!important}
+body.tab-enc #view .w tbody td .pill,body.tab-enc #view .w tbody td button,body.tab-enc #view .w tbody td a{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.tab-enc #view .w tbody td .ent,body.tab-enc #view .w tbody td .av{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+/* acoes no rodape */
+body.tab-enc #view .w tbody td[data-l=""]{margin-top:auto;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;justify-content:flex-end}
+body.tab-enc #view .w tbody td[data-l=""] .x{color:#857d6f}
+body.tab-enc #view .w tbody td[colspan]{display:block;text-align:center!important;grid-column:1/-1}
+body.tab-enc #view .w tbody tr:has(td[colspan]){grid-column:1/-1}
+@media(max-width:700px){body.tab-enc #view .w tbody{grid-template-columns:minmax(0,1fr);gap:28px;padding:10px 4px 14px}}
+body.tab-enc #view .w tbody td[data-l=""]>*{margin-left:0!important}
+body.tab-enc #view .w tbody td[data-l=""]>:first-child{margin-left:auto!important}
+body.tab-enc #view .w tbody td[data-l=""]{gap:6px}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><i></i>Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -984,13 +1024,24 @@ if(!Array.isArray(S.sites)){S.sites=[{id:cid(),n:"BotonFactory",u:"https://creat
 if(!S.camE){[["Camiseta Dry-fit",18,45,"Tamanhos P ao GG"],["Camiseta Poliéster",18,40,"Tamanhos P ao GGG"]].forEach(c=>{if(!S.est.some(e=>e.p.trim().toLowerCase()==c[0].toLowerCase()))S.est.push({p:c[0],co:c[1],q:0,u:c[2],m:0});const m=catM(c[0],1);m.k="Camisetas";m.d=c[3];m.h=0});S.camE=1;sv()}
 // ===== Ajustes de layout (v2): rotulos das tabelas no celular + barra de navegacao de baixo =====
 function rotularTabelas(){document.querySelectorAll("#view .w table").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(th=>th.textContent.trim());t.querySelectorAll("tbody tr").forEach(tr=>{let i=0;[...tr.children].forEach(td=>{if(td.tagName!=="TD")return;if(!td.hasAttribute("colspan")||td.colSpan<2)td.setAttribute("data-l",h[i]||"");i+=td.colSpan||1})})})}
-const BNAV=[["Resumo","Resumo"],["Encomendas","Pedidos"],["Produzir","Produzir"],["Caixa","Caixa"]];
+const BNAV=[["Resumo","Resumo"],["Encomendas","Encomendas"],["Produzir","Produzir"],["Caixa","Caixa"]];
 function barraBaixo(){let b=document.getElementById("bnav");if(!b){b=document.createElement("nav");b.id="bnav";document.body.appendChild(b)}
  const bd={Produzir:S.enc.filter(x=>!x.f).length};
  b.innerHTML=BNAV.map(([t,l])=>`<button class="${tab==t?"on":""}" onclick="T('${t}');window.scrollTo(0,0)">${ic(IC[t])}<span>${l}</span>${bd[t]?`<em>${bd[t]}</em>`:""}</button>`).join("")
   +`<button class="${BNAV.some(a=>a[0]==tab)?"":"on"}" onclick="event.stopPropagation();document.body.classList.add('mn')">${ic('<path d="M4 6h16M4 12h16M4 18h16"/>')}<span>Menu</span></button>`}
 const _drawOrig=draw;
 draw=function(k){_drawOrig(k);try{rotularTabelas();barraBaixo()}catch(e){}};
+// ===== Encomendas em formato de comanda (papel) =====
+function comandas(){document.body.classList.toggle("tab-enc",tab=="Encomendas");if(tab!="Encomendas")return;
+ const dd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""};
+ const rs=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.querySelectorAll("#view .w tbody tr").forEach(tr=>{const b=tr.querySelector("[onclick^=\"ed('enc',\"]");if(!b)return;
+  const i=+(b.getAttribute("onclick").match(/\d+/)||[])[0],x=S.enc[i];if(!x)return;
+  const c=tr.children[0];c.setAttribute("data-h","Comanda Nº "+String(i+1).padStart(3,"0"));c.setAttribute("data-d",x.dt?"Pedido em "+dd(x.dt):"");
+  if(x.ds&&!tr.querySelector(".cd-ds")){const td=document.createElement("td");td.className="cd-ds";td.setAttribute("data-l","Obs.");td.textContent=x.ds;tr.children[1].after(td)}
+  const q=tr.querySelector('td[data-l="Qtd"]');if(q&&x.u)q.textContent=x.q+" × "+rs(x.u)})}
+const _drawCmd=draw;
+draw=function(k){_drawCmd(k);try{comandas()}catch(e){}};
 
 draw();
 sbStart();
