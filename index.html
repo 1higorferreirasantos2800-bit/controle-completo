@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2145";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2227";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -466,6 +466,58 @@ body.tab-enc #view .w tbody td[data-l="Total"]{font-size:20px;font-weight:800}
 body.tab-enc #view .w tbody td[data-l="Total"]::before{font-size:14px;color:#141210}
 body.tab-enc #view .w tbody td[data-l="Lucro"]{font-size:14px;color:#3d3832}
 body.tab-enc #view .w tbody td[data-l=""] .x{color:#4d473e;font-size:17px}
+
+/* ===================== Animacoes e acabamento (v3) ===================== */
+:root{--ease:cubic-bezier(.22,.8,.26,1);--ease-b:cubic-bezier(.34,1.45,.5,1)}
+html{scroll-behavior:smooth}
+/* entrada da pagina ao trocar de aba */
+@keyframes cc-fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cc-fade{from{opacity:0}to{opacity:1}}
+@keyframes cc-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes cc-paper{from{opacity:0;transform:translateY(18px) rotate(-.6deg)}to{opacity:1;transform:none}}
+@keyframes cc-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#view.cc-in .ph{animation:cc-fadeUp .45s var(--ease) both}
+#view.cc-in .ph h1::before,#view.cc-in .ph h1 i{animation:cc-bar .5s var(--ease) both;transform-origin:bottom}
+#view.cc-in>*:not(.ph){animation:cc-fadeUp .5s var(--ease) both;animation-delay:.06s}
+#view.cc-in .kpis>*,#view.cc-in .dg4>*,#view.cc-in .dg2>*,#view.cc-in .dg3>*,#view.cc-in .cg>*,#view.cc-in .w tbody tr{animation:cc-fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms + 80ms)}
+body.tab-enc #view.cc-in .w tbody tr{animation-name:cc-paper;animation-duration:.55s}
+/* sensacao de toque / passar o mouse */
+button,.pill,.ni,a.pill,#bnav button{transition:transform .18s var(--ease),background-color .2s,box-shadow .2s,color .2s,border-color .2s,filter .2s}
+button:active,.pill:active,#bnav button:active{transform:scale(.95)}
+button.p{box-shadow:0 2px 8px rgba(194,65,12,.25)}
+button.p:hover{filter:brightness(1.06);box-shadow:0 6px 16px rgba(194,65,12,.32);transform:translateY(-1px)}
+.pill.cc-flash{animation:cc-pop .4s var(--ease-b)}
+.kpis .k,.dk,.ch,details,.w tbody tr{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+@media(hover:hover){
+  .kpis .k:hover,.dk:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.09)}
+  body.tab-enc #view .w tbody tr:hover{transform:translateY(-4px) rotate(-.3deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+  .ni:hover{transform:translateX(3px)}
+}
+.ni{position:relative}
+/* abrir/fechar formularios */
+details>summary{transition:color .2s}
+details[open]>*:not(summary){animation:cc-fadeUp .35s var(--ease) both}
+details>summary::marker{transition:transform .2s}
+/* campos com foco bonito */
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(194,65,12,.16)}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+/* menu lateral no celular desliza suave + fundo escurece com fade */
+@media(max-width:700px){
+  #side{transition:transform .32s var(--ease)!important}
+  body.mn::after{animation:cc-fade .25s ease both;backdrop-filter:blur(2px)}
+  #bnav button.on{animation:cc-fadeUp .3s var(--ease)}
+  #bnav button.on svg{transform:translateY(-1px) scale(1.08);transition:transform .25s var(--ease-b)}
+  #bnav em{animation:cc-pop .45s var(--ease-b) both}
+}
+/* aviso (toast) entra deslizando */
+#toast{transition:opacity .25s,transform .3s var(--ease)!important}
+/* barra de rolagem discreta no PC */
+@media(min-width:701px){
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(120,120,120,.35);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(120,120,120,.55);background-clip:padding-box}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><i></i>Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1065,6 +1117,22 @@ V.Finalizados=function(){const f0=fl;fl="";let h=V.Encomendas();fl=f0;
  h=h.replace(/<details>[\s\S]*?<\/details>/,"").replace(/<select onchange="fl=this.value;draw\(\)">[\s\S]*?<\/select>/,"");
  const n=S.enc.filter(x=>x.f&&x.p&&x.e).length;
  return `<p class="note" style="margin:0 0 12px">${n} encomenda${n==1?"":"s"} finalizada${n==1?"":"s"}. Se desmarcar Produção, Pagamento ou Entrega, ela volta para Encomendas.</p>`+h};
+// ===== Animacoes: entrada ao trocar de aba, contagem dos numeros, destaque ao mudar status =====
+let _ccLast=null;
+function ccNum(el){const t=el.textContent.trim(),m=/^(R\$\s?)?(-?[\d.]+(?:,\d+)?)(%?)$/.exec(t.replace(/ /g," "));if(!m)return;
+ const dec=(m[2].split(",")[1]||"").length,v=parseFloat(m[2].replace(/\./g,"").replace(",","."));if(!isFinite(v)||v===0)return;
+ const fmt=n=>(m[1]?"R$ ":"")+n.toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];
+ const t0=performance.now(),D=700;setTimeout(()=>{el.textContent=t},D+120);(function f(now){const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e);if(k<1)requestAnimationFrame(f);else el.textContent=t})(t0)}
+function ccAnim(){const v=document.getElementById("view");if(!v)return;const novo=tab!==_ccLast;_ccLast=tab;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ if(novo){v.classList.remove("cc-in");void v.offsetWidth;
+  v.querySelectorAll(".kpis,.dg4,.dg2,.dg3,.cg,.w tbody").forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,14))));
+  v.classList.add("cc-in");clearTimeout(ccAnim.t);ccAnim.t=setTimeout(()=>v.classList.remove("cc-in"),1400);
+  v.querySelectorAll(".kpis .k b,.dk b").forEach(ccNum);window.scrollTo({top:0,behavior:"instant"})}}
+document.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)return;const sel=p.getAttribute("onclick");if(!sel)return;
+ setTimeout(()=>{const n=document.querySelector(`.pill[onclick="${sel.replace(/"/g,'\\"')}"]`);if(n){n.classList.add("cc-flash");setTimeout(()=>n.classList.remove("cc-flash"),450)}},0)},true);
+const _drawAnim=draw;
+draw=function(k){_drawAnim(k);try{ccAnim()}catch(e){}};
 
 draw();
 sbStart();
