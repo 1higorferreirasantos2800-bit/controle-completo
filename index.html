@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2353";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2355";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -669,6 +669,7 @@ body.tab-enc #view .w tbody td[data-l=""]:last-child .x:hover{background:#f1ece2
 .cc-prev{display:block;max-width:100%;max-height:46vh;margin:0 auto 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 button.wa-o{width:100%;text-align:left;font:inherit;cursor:pointer}
 .wa-o.dl{border-color:#e3e1db;background:#faf9f7;color:#22201c}.wa-o.dl svg{background:#6b6458}
+.wa-o.up{border-color:#fdba74;background:#fff7ed;color:#7c2d12}.wa-o.up svg{background:#c2410c}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1524,10 +1525,10 @@ async function ccEnviarImg(i){
  let h=`<img class="cc-prev" src="${CC_IMG.url}" alt="Comanda"><div class="wa-ch">`;
  const nat=typeof CCNative!=="undefined";
  if(nat){h+=op("","ccMandaImg('com.whatsapp')","WhatsApp","o verde comum")+op("biz","ccMandaImg('com.whatsapp.w4b')","WhatsApp Business","o da empresa")}
- else if(ccIsWV){h+=`<p class="note" style="margin:0">Para enviar como imagem pelo celular, atualize o app (toque em <b>Atualizar</b> no aviso do topo).</p>`}
+ else if(ccIsWV){h+=`<p class="note" style="margin:0 0 4px">Para a imagem ir direto para o WhatsApp do cliente, seu app precisa da versão nova. Toque abaixo, depois em <b>Instalar</b> (vai por cima, sem perder nada).</p><a class="wa-o up" href="${CC_APK_URL}">${ico}<span><b>Atualizar o app agora</b><small>leva uns 10 segundos</small></span></a>`}
  else if(navigator.canShare&&navigator.canShare({files:[CC_IMG.file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){h+=op("","ccMandaImg('share')","Enviar imagem","escolha WhatsApp ou Business na lista")}
  else{h+=op("","ccMandaImg('web')","WhatsApp Web","copia a imagem e abre a conversa no navegador")+op("biz","ccMandaImg('pc')","App do WhatsApp no PC","copia a imagem e abre o programa")}
- h+=`<a class="wa-o dl" href="${CC_IMG.url}" download="comanda-${ccNo(i)}-${E(x.c.trim().split(/\s+/)[0])}.png"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg><span><b>Baixar imagem</b><small>salva a comanda no aparelho</small></span></a></div>`;
+ h+=`</div>`;
  box("Enviar comanda como imagem",h)}
 async function ccMandaImg(m){const I=CC_IMG;if(!I)return;const close=()=>{const e=document.getElementById("boxm");e&&e.remove()};
  if(m==="com.whatsapp"||m==="com.whatsapp.w4b"){CCNative.shareImage(await ccB64(I.b),m,I.ph,I.cap);close();return}
