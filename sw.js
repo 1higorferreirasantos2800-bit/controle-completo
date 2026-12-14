@@ -1,7 +1,7 @@
-// Controle Completo - versao 2026-12-13.2325
+// Controle Completo - versao 2026-12-13.2327
 // Rede primeiro: sempre pega a versao mais nova quando ha internet; sem internet, usa a copia guardada.
-const CACHE = "controle-2026-12-13.2325";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "controle-2026-12-13.2327";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./favicon.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

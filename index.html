@@ -260,8 +260,8 @@ details[open]>summary{border-radius:0}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Controle">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="logincss">
 #login{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,#18262f,#111b22)}
@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2325";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2327";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -617,10 +617,14 @@ i.b1{background:var(--cv1)}i.b2{background:var(--cv2)}
 :root[data-theme="dark"] body.tab-enc #view .w tbody tr{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 body.tab-enc #view .w tbody{align-items:start}
 body.tab-enc #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#22201c;--mut:#6b6458;--bd:#e3e1db;--card:#fff;--bg:#f6f5f2;--ac:#c2410c}
+/* logo */
+.cc-brand{display:inline-flex;align-items:center;gap:9px}
+.cc-brand img{border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.brand .cc-logo{border-radius:9px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 </style>
 </head><body><main>
-<aside id="side"><div class="brand"><i></i>Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
-<div id="content"><div id="topbar"><button id="mnu" onclick="document.body.classList.toggle('mn')">☰</button><span>📦 Controle Completo</span></div>
+<aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
+<div id="content"><div id="topbar"><button id="mnu" onclick="document.body.classList.toggle('mn')">☰</button><span class="cc-brand"><img src="favicon.png" alt="" width="26" height="26">Controle Completo</span></div>
 <div id="view"></div></div>
 </main>
 <script id="app">
