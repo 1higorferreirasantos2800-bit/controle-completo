@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2141";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2145";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -904,10 +904,11 @@ Resumo(){const s=stats(),t0=today(),dm=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"";
  ${pan("Entradas e saídas","Mensal",ms.map(k=>`<div class="mb"><small>${k.slice(5)}/${k.slice(2,4)}</small><div><i class="g" style="width:${mm[k][0]/mx*100}%"></i><i class="r" style="width:${mm[k][1]/mx*100}%"></i></div></div>`).join("")+'<p class="note"><span class="g">■</span> entradas <span class="r">■</span> saídas</p>')}</div>
  ${metaBox(s)}</div>`+'<p class="note">O Caixa vem só dos lançamentos da aba Caixa. "Recebido" e "A receber" vêm do status de pagamento das encomendas, e os dois são independentes. Lucro presumido = vendas − custo das encomendas.</p>'},
 Encomendas(){const rows=S.enc.map((x,i)=>[x,i]).filter(([x])=>{if(q&&!(x.c+" "+x.pr+" "+(x.ds||"")).toLowerCase().includes(q))return false;
+  if(tab=="Finalizados"?!(x.f&&x.p&&x.e):(x.f&&x.p&&x.e))return false;
   return !fl||(fl=="fazer"&&!x.f)||(fl=="receber"&&!x.p)||(fl=="entregar"&&!x.e)||(fl=="ok"&&x.f&&x.p&&x.e)}).reverse();
  return `<details><summary>+ Nova encomenda</summary><div class="add fgrid" style="margin-top:10px"><input id="c" placeholder="Cliente" oninput="fillTel()">${(S.est.length||S.fil.length)?`<select id="ps" onchange="pickP()"><option value="">Produto do estoque…</option>${S.est.map((x,i)=>`<option value="${i}">${E(x.p)} (${x.q} em estoque)</option>`).join("")}${S.fil.map((f,i)=>`<option value="f${i}">🧵 ${E(f.n)} (${Math.round(f.g)} g restantes)</option>`).join("")}<option value="o">Outro (digitar)</option></select>`:""}<input id="pr" placeholder="Produto" style="${(S.est.length||S.fil.length)?"display:none":""}"><input id="q" type="number" min="0" value="1" title="Quantidade" oninput="calcFil()" style="max-width:80px"><input id="co" type="number" min="0" step="0.01" placeholder="Custo unit." style="max-width:110px"><input id="u" type="number" min="0" step="0.01" placeholder="Venda unit." style="max-width:110px">${S.fil.length?`<input id="fg" type="number" min="0" step="0.1" placeholder="Gramas gastas" title="Total de gramas de filamento usadas nesta encomenda" oninput="calcFil()" style="display:none;max-width:130px"><span id="fh" class="note" style="align-self:center"></span>`:""}<input id="ds" placeholder="Descrição: o que vai ser feito (opcional)" title="Opcional. Se deixar vazio, aparece só o produto." style="flex:1 1 100%">
 <input id="pz" type="date" title="Prazo de entrega (vazio = 5 dias úteis)" style="max-width:150px"><input id="tl" type="tel" placeholder="Celular do cliente (opcional)" title="Para avisar no WhatsApp quando o pedido ficar pronto" style="max-width:210px"><span class="note" style="align-self:center">Prazo vazio = 5 dias úteis</span><button class="p" onclick="addEnc()">Adicionar</button></div>${CUR?`<p class="note">Os próximos itens de <b>${E(CUR.c)}</b> entram no <b>mesmo pedido</b>. <button class="x" onclick="CUR=null;draw()">Começar novo pedido</button></p>`:""}</details>
- <div class="bar"><input id="s" placeholder="Buscar…" value="${E(q)}" oninput="q=this.value.toLowerCase();draw(1)" style="flex:1 1 200px"><select onchange="fl=this.value;draw()">${[["","Todas"],["fazer","A fazer"],["receber","A receber"],["entregar","A entregar"],["ok","Concluídas"]].map(o=>`<option value="${o[0]}" ${fl==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`
+ <div class="bar"><input id="s" placeholder="Buscar…" value="${E(q)}" oninput="q=this.value.toLowerCase();draw(1)" style="flex:1 1 200px"><select onchange="fl=this.value;draw()">${[["","Todas"],["fazer","A fazer"],["receber","A receber"],["entregar","A entregar"]].map(o=>`<option value="${o[0]}" ${fl==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`
  +W(TH(["Cliente","Produto","#Qtd","Prazo","#Total","#Lucro","Produção","Pagamento","Entrega",""]),rows.map(([x,i])=>`<tr><td class="t c">${E(x.c)}</td><td class="t">${E(x.pr)}${dsc(x)}</td><td class="n">${x.q}</td><td class="${!x.e&&x.pz&&x.pz<today()?"r":""}">${x.pz?fd(x.pz):"–"}</td><td class="n">${R(x.q*x.u)}</td><td class="n">${x.fil&&!x.u?"—":R(x.q*(x.u-x.co))}</td><td>${pill(i,"f",x.f,"Finalizado","Fazer")}</td><td>${pill(i,"p",x.p,"Pago",x.pg?"Falta "+R(x.q*x.u-x.pg):"A receber")}</td><td><div class="ent">${pill(i,"e",x.e,"Entregue","Entregar")}${x.f&&!x.e?`<div class="av"><a class="pill g" target="_blank" rel="noopener" href="${wl(x.c,fm("pronto",{nome:x.c.trim().split(" ")[0],itens:x.pr.trim()}))}">Avisar</a><button class="x" onclick="telEnc(${i})" title="${S.tel[x.c.trim()]?"Celular: "+fmtTel(S.tel[x.c.trim()])+" (clique para trocar)":"Colocar o celular do cliente"}">${S.tel[x.c.trim()]?"nº":"+ nº"}</button></div>`:""}</div></td><td>${xb("enc",i)}</td></tr>`).join(""))},
 Caixa(){const s=stats();return kp([["Saldo em caixa",R(s.caixa),s.caixa<0?"r":"g"],...(s.ini?[["Saldo inicial (01/08)",R(s.ini)]]:[]),["Entradas",R(s.ent)],["Saídas",R(s.sai)]])
  +qkBar()+impBar()+`<details><summary>+ Novo lançamento</summary><div class="add" style="margin-top:10px"><input id="d" placeholder="Descrição" style="flex:3 1 200px"><input id="v" type="number" min="0" step="0.01" placeholder="Valor" style="max-width:110px"><input id="dt" type="date" style="max-width:150px"><button class="p" onclick="addCx('E')">+ Entrada</button><button onclick="addCx('S')">− Saída</button></div></details>`
@@ -1045,7 +1046,7 @@ function barraBaixo(){let b=document.getElementById("bnav");if(!b){b=document.cr
 const _drawOrig=draw;
 draw=function(k){_drawOrig(k);try{rotularTabelas();barraBaixo()}catch(e){}};
 // ===== Encomendas em formato de comanda (papel) =====
-function comandas(){document.body.classList.toggle("tab-enc",tab=="Encomendas");if(tab!="Encomendas")return;
+function comandas(){const ce=tab=="Encomendas"||tab=="Finalizados";document.body.classList.toggle("tab-enc",ce);if(!ce)return;
  const dd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""};
  const rs=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  document.querySelectorAll("#view .w tbody tr").forEach(tr=>{const b=tr.querySelector("[onclick^=\"ed('enc',\"]");if(!b)return;
@@ -1055,6 +1056,15 @@ function comandas(){document.body.classList.toggle("tab-enc",tab=="Encomendas");
   const q=tr.querySelector('td[data-l="Qtd"]');if(q&&x.u)q.textContent=x.q+" × "+rs(x.u)})}
 const _drawCmd=draw;
 draw=function(k){_drawCmd(k);try{comandas()}catch(e){}};
+// ===== Aba Finalizados: encomendas feitas, pagas e entregues =====
+IC.Finalizados='<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>';
+PHS.Finalizados="Encomendas feitas, pagas e entregues";
+PHS.Encomendas="Encomendas em aberto (quando ficar feita, paga e entregue, vai para Finalizados)";
+(function(){const g=NAV.find(n=>n[0]=="Encomendas");if(g&&!g[2].includes("Finalizados"))g[2].splice(1,0,"Finalizados")})();
+V.Finalizados=function(){const f0=fl;fl="";let h=V.Encomendas();fl=f0;
+ h=h.replace(/<details>[\s\S]*?<\/details>/,"").replace(/<select onchange="fl=this.value;draw\(\)">[\s\S]*?<\/select>/,"");
+ const n=S.enc.filter(x=>x.f&&x.p&&x.e).length;
+ return `<p class="note" style="margin:0 0 12px">${n} encomenda${n==1?"":"s"} finalizada${n==1?"":"s"}. Se desmarcar Produção, Pagamento ou Entrega, ela volta para Encomendas.</p>`+h};
 
 draw();
 sbStart();
