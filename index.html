@@ -279,13 +279,13 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2355";
-let SB=null,SB_USER=null,_sbCh=null;
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.0011";
+let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
  const ensure=()=>{if(_sbCh)return;_sbCh=SB.channel("docs-"+uid).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+uid},p=>{const r=p.new||{};const f=subs[r.name];if(f)f(r)}).subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"){Object.values(subs).forEach(s=>s.err&&s.err({code:st}))}})};
  return{doc(n){const d={
-  async get(){const{data,error}=await SB.from("docs").select("v,by,t").eq("name",n).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data}},
+  async get(){const{data,error}=await SB.from("docs").select("v,by,t").eq("user_id",uid).eq("name",n).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data}},
   async set(o){const{error}=await SB.from("docs").upsert({user_id:uid,name:n,v:o.v,by:o.by,t:o.t,updated_at:new Date().toISOString()});if(error)throw error},
   onSnapshot(cb,err){const f=async r=>{if(r.by&&typeof DEV!="undefined"&&r.by===DEV)return;try{cb(await d.get())}catch(e){}};f.err=err;subs[n]=f;ensure();return()=>{delete subs[n];if(!Object.keys(subs).length&&_sbCh){SB.removeChannel(_sbCh);_sbCh=null}}}};return d}}}
 function showLogin(){let o=document.getElementById("login");if(!o){o=document.createElement("div");o.id="login";
@@ -301,14 +301,18 @@ async function sbSignup(){const c=lval();if(!c.email||c.password.length<6)return
  const{data,error}=await SB.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return lmsg("Não consegui criar a conta: "+error.message);
  if(data.session){SB_USER=data.user;afterLogin()}else lmsg("Conta criada. Confirme pelo link que chegou no seu e-mail e depois clique em Entrar.",1)}
 async function sbLogout(){if(!confirm("Sair da conta neste aparelho? Os dados continuam salvos na nuvem."))return;await SB.auth.signOut();["controle-v2","controle-v2-cloud","controle-v2-dirty"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
-function acct(){document.body.classList.toggle("cloud",!!SB_USER);const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b><button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
-function afterLogin(){hideLogin();acct();cloudInit();folderInit()}
+function acct(){document.body.classList.toggle("cloud",!!SB_USER);const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b>'+(DONO&&SB_USER&&DONO!==SB_USER.id?'<span class="nv">Usando os dados da Kodhack</span>':'')+'<button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
+async function donoDados(){DONO=SB_USER.id;try{const{data}=await SB.from("acesso").select("owner").eq("member",SB_USER.id).maybeSingle();if(data&&data.owner)DONO=data.owner}catch(e){}return DONO}
+async function afterLogin(){hideLogin();await donoDados();
+ // trocou de conta/dados neste aparelho: nunca envia por cima, sempre puxa da nuvem
+ try{const o=localStorage.getItem("cc-dono");if(o&&o!==DONO&&typeof KD!="undefined")localStorage.setItem(KD,"0");localStorage.setItem("cc-dono",DONO)}catch(e){}
+ acct();cloudInit();folderInit()}
 async function sbStart(){
  if(!window.supabase){if(typeof setSync=="function")setSync("off","Sem internet: usando os dados guardados neste aparelho.");if(typeof folderInit=="function")folderInit();return}
  SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const{data:{session}}=await SB.auth.getSession();
  if(session){SB_USER=session.user;afterLogin()}else showLogin();
- SB.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_OUT"){SB_USER=null;acct();showLogin()}else if(s&&!SB_USER){SB_USER=s.user;afterLogin()}})}
+ SB.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_OUT"){SB_USER=null;DONO=null;acct();showLogin()}else if(s&&!SB_USER){SB_USER=s.user;afterLogin()}})}
 // volta do segundo plano (celular): busca o que mudou
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SB_USER&&typeof cloudInit=="function")cloudInit()});
 // salvamento sempre automatico: se ficou sem internet, envia sozinho quando a conexao volta e tenta de novo a cada 30 s
@@ -415,57 +419,57 @@ td .pill,td .x{white-space:nowrap}
 @media print{#bnav,#topbar{display:none!important}}
 
 /* ===== Encomendas em formato de comanda (papel) — PC e celular ===== */
-body.tab-enc #view .w{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-body.tab-enc #view .w table{display:block;min-width:0!important;width:100%;border:0}
-body.tab-enc #view .w thead{display:none}
-body.tab-enc #view .w tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 18px;padding:12px 2px 16px}
-body.tab-enc #view .w tbody tr{--pp:#fffdf6;display:flex;flex-direction:column;position:relative;background:var(--pp);color:#22201c;padding:18px 18px 14px;margin:0;border:0!important;border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16));font-family:"Courier New",ui-monospace,Consolas,monospace}
-body.tab-enc #view .w tbody tr::before,body.tab-enc #view .w tbody tr::after{content:"";position:absolute;left:0;right:0;height:8px}
-body.tab-enc #view .w tbody tr::before{top:-8px;background:conic-gradient(from 135deg at top,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
-body.tab-enc #view .w tbody tr::after{bottom:-8px;background:conic-gradient(from -45deg at bottom,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
-body.tab-enc #view .w tbody tr:hover td{background:transparent!important}
-body.tab-enc #view .w tbody td{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;max-width:none!important;box-sizing:border-box;padding:5px 0!important;border:0!important;background:transparent!important;color:inherit;text-align:right!important;font-size:14px;white-space:normal;min-height:0}
-body.tab-enc #view .w tbody td::before{content:attr(data-l);display:block;flex:0 0 auto;max-width:none;color:#857d6f;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left}
-body.tab-enc #view .w tbody td[data-l=""]::before{display:none}
+body:is(.tab-enc,.tab-pap) #view .w{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+body:is(.tab-enc,.tab-pap) #view .w table{display:block;min-width:0!important;width:100%;border:0}
+body:is(.tab-enc,.tab-pap) #view .w thead{display:none}
+body:is(.tab-enc,.tab-pap) #view .w tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 18px;padding:12px 2px 16px}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr{--pp:#fffdf6;display:flex;flex-direction:column;position:relative;background:var(--pp);color:#22201c;padding:18px 18px 14px;margin:0;border:0!important;border-radius:0;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16));font-family:"Courier New",ui-monospace,Consolas,monospace}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr::before,body:is(.tab-enc,.tab-pap) #view .w tbody tr::after{content:"";position:absolute;left:0;right:0;height:8px}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr::before{top:-8px;background:conic-gradient(from 135deg at top,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr::after{bottom:-8px;background:conic-gradient(from -45deg at bottom,var(--pp) 90deg,transparent 0) 0 0/16px 100% repeat-x}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr:hover td{background:transparent!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%!important;max-width:none!important;box-sizing:border-box;padding:5px 0!important;border:0!important;background:transparent!important;color:inherit;text-align:right!important;font-size:14px;white-space:normal;min-height:0}
+body:is(.tab-enc,.tab-pap) #view .w tbody td::before{content:attr(data-l);display:block;flex:0 0 auto;max-width:none;color:#857d6f;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]::before{display:none}
 /* cabecalho: numero, cliente e data */
-body.tab-enc #view .w tbody td:first-child{display:block;text-align:center!important;font-size:19px;font-weight:700;line-height:1.2;padding:0 0 12px!important;margin-bottom:8px;border-bottom:2px dashed #cfc7b6!important}
-body.tab-enc #view .w tbody td:first-child::before{content:attr(data-h);display:block!important;font-size:11px;font-weight:700;letter-spacing:.28em;color:#a59d8e;margin-bottom:6px}
-body.tab-enc #view .w tbody td:first-child::after{content:attr(data-d);display:block;font-size:11.5px;font-weight:400;color:#857d6f;margin-top:4px}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child{display:block;text-align:center!important;font-size:19px;font-weight:700;line-height:1.2;padding:0 0 12px!important;margin-bottom:8px;border-bottom:2px dashed #cfc7b6!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child::before{content:attr(data-h);display:block!important;font-size:11px;font-weight:700;letter-spacing:.28em;color:#a59d8e;margin-bottom:6px}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child::after{content:attr(data-d);display:block;font-size:11.5px;font-weight:400;color:#857d6f;margin-top:4px}
 /* produto e observacao */
-body.tab-enc #view .w tbody td[data-l="Produto"]{display:block;text-align:left!important;font-size:15.5px;font-weight:700;padding-bottom:6px!important}
-body.tab-enc #view .w tbody td[data-l="Produto"]::before{margin-bottom:3px}
-body.tab-enc #view .w tbody td.cd-ds{display:block;text-align:left!important;font-size:13px;font-style:italic;color:#5c564b;padding:0 0 6px!important}
-body.tab-enc #view .w tbody td.cd-ds::before{font-style:normal;margin-bottom:2px}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Produto"]{display:block;text-align:left!important;font-size:15.5px;font-weight:700;padding-bottom:6px!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Produto"]::before{margin-bottom:3px}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-ds{display:block;text-align:left!important;font-size:13px;font-style:italic;color:#5c564b;padding:0 0 6px!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-ds::before{font-style:normal;margin-bottom:2px}
 /* total em destaque */
-body.tab-enc #view .w tbody td[data-l="Total"]{margin-top:6px;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;font-size:18px;font-weight:700}
-body.tab-enc #view .w tbody td[data-l="Total"]::before{font-size:13px;color:#22201c}
-body.tab-enc #view .w tbody td[data-l="Lucro"]{font-size:12.5px;color:#6f685c;padding-top:0!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Total"]{margin-top:6px;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;font-size:18px;font-weight:700}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Total"]::before{font-size:13px;color:#22201c}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Lucro"]{font-size:12.5px;color:#6f685c;padding-top:0!important}
 /* situacao */
-body.tab-enc #view .w tbody td[data-l="Produção"]{margin-top:6px;padding-top:10px!important;border-top:1px dashed #ddd6c7!important}
-body.tab-enc #view .w tbody td .pill,body.tab-enc #view .w tbody td button,body.tab-enc #view .w tbody td a{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body.tab-enc #view .w tbody td .ent,body.tab-enc #view .w tbody td .av{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Produção"]{margin-top:6px;padding-top:10px!important;border-top:1px dashed #ddd6c7!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td .pill,body:is(.tab-enc,.tab-pap) #view .w tbody td button,body:is(.tab-enc,.tab-pap) #view .w tbody td a{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body:is(.tab-enc,.tab-pap) #view .w tbody td .ent,body:is(.tab-enc,.tab-pap) #view .w tbody td .av{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
 /* acoes no rodape */
-body.tab-enc #view .w tbody td[data-l=""]{margin-top:auto;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;justify-content:flex-end}
-body.tab-enc #view .w tbody td[data-l=""] .x{color:#857d6f}
-body.tab-enc #view .w tbody td[colspan]{display:block;text-align:center!important;grid-column:1/-1}
-body.tab-enc #view .w tbody tr:has(td[colspan]){grid-column:1/-1}
-@media(max-width:700px){body.tab-enc #view .w tbody{grid-template-columns:minmax(0,1fr);gap:28px;padding:10px 4px 14px}}
-body.tab-enc #view .w tbody td[data-l=""]>*{margin-left:0!important}
-body.tab-enc #view .w tbody td[data-l=""]>:first-child{margin-left:auto!important}
-body.tab-enc #view .w tbody td[data-l=""]{gap:6px}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]{margin-top:auto;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;justify-content:flex-end}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""] .x{color:#857d6f}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[colspan]{display:block;text-align:center!important;grid-column:1/-1}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr:has(td[colspan]){grid-column:1/-1}
+@media(max-width:700px){body:is(.tab-enc,.tab-pap) #view .w tbody{grid-template-columns:minmax(0,1fr);gap:28px;padding:10px 4px 14px}}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]>*{margin-left:0!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]>:first-child{margin-left:auto!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]{gap:6px}
 /* comanda: letras mais visiveis */
-body.tab-enc #view .w tbody tr{font-family:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono","Courier New",monospace;color:#141210;-webkit-font-smoothing:antialiased}
-body.tab-enc #view .w tbody td{font-size:15.5px;font-weight:600}
-body.tab-enc #view .w tbody td::before{color:#4d473e;font-size:12.5px;font-weight:700;letter-spacing:.05em}
-body.tab-enc #view .w tbody td:first-child{font-size:21px;font-weight:800}
-body.tab-enc #view .w tbody td:first-child::before{color:#6b6458;font-size:12px;letter-spacing:.2em}
-body.tab-enc #view .w tbody td:first-child::after{color:#4d473e;font-size:13px;font-weight:600}
-body.tab-enc #view .w tbody td[data-l="Produto"]{font-size:17px;font-weight:800}
-body.tab-enc #view .w tbody td.cd-ds{color:#2f2b25;font-size:14px;font-weight:600}
-body.tab-enc #view .w tbody td[data-l="Total"]{font-size:20px;font-weight:800}
-body.tab-enc #view .w tbody td[data-l="Total"]::before{font-size:14px;color:#141210}
-body.tab-enc #view .w tbody td[data-l="Lucro"]{font-size:14px;color:#3d3832}
-body.tab-enc #view .w tbody td[data-l=""] .x{color:#4d473e;font-size:17px}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr{font-family:ui-monospace,"Cascadia Mono",Consolas,"Roboto Mono","Courier New",monospace;color:#141210;-webkit-font-smoothing:antialiased}
+body:is(.tab-enc,.tab-pap) #view .w tbody td{font-size:15.5px;font-weight:600}
+body:is(.tab-enc,.tab-pap) #view .w tbody td::before{color:#4d473e;font-size:12.5px;font-weight:700;letter-spacing:.05em}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child{font-size:21px;font-weight:800}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child::before{color:#6b6458;font-size:12px;letter-spacing:.2em}
+body:is(.tab-enc,.tab-pap) #view .w tbody td:first-child::after{color:#4d473e;font-size:13px;font-weight:600}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Produto"]{font-size:17px;font-weight:800}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-ds{color:#2f2b25;font-size:14px;font-weight:600}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Total"]{font-size:20px;font-weight:800}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Total"]::before{font-size:14px;color:#141210}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Lucro"]{font-size:14px;color:#3d3832}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""] .x{color:#4d473e;font-size:17px}
 
 /* ===================== Animacoes e acabamento (v3) ===================== */
 :root{--ease:cubic-bezier(.22,.8,.26,1);--ease-b:cubic-bezier(.34,1.45,.5,1)}
@@ -480,7 +484,7 @@ html{scroll-behavior:smooth}
 #view.cc-in .ph h1::before,#view.cc-in .ph h1 i{animation:cc-bar .5s var(--ease) both;transform-origin:bottom}
 #view.cc-in>*:not(.ph){animation:cc-fadeUp .5s var(--ease) both;animation-delay:.06s}
 #view.cc-in .kpis>*,#view.cc-in .dg4>*,#view.cc-in .dg2>*,#view.cc-in .dg3>*,#view.cc-in .cg>*,#view.cc-in .w tbody tr{animation:cc-fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms + 80ms)}
-body.tab-enc #view.cc-in .w tbody tr{animation-name:cc-paper;animation-duration:.55s}
+body:is(.tab-enc,.tab-pap) #view.cc-in .w tbody tr{animation-name:cc-paper;animation-duration:.55s}
 /* sensacao de toque / passar o mouse */
 button,.pill,.ni,a.pill,#bnav button{transition:transform .18s var(--ease),background-color .2s,box-shadow .2s,color .2s,border-color .2s,filter .2s}
 button:active,.pill:active,#bnav button:active{transform:scale(.95)}
@@ -490,7 +494,7 @@ button.p:hover{filter:brightness(1.06);box-shadow:0 6px 16px rgba(194,65,12,.32)
 .kpis .k,.dk,.ch,details,.w tbody tr{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 @media(hover:hover){
   .kpis .k:hover,.dk:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.09)}
-  body.tab-enc #view .w tbody tr:hover{transform:translateY(-4px) rotate(-.3deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+  body:is(.tab-enc,.tab-pap) #view .w tbody tr:hover{transform:translateY(-4px) rotate(-.3deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
   .ni:hover{transform:translateX(3px)}
 }
 .ni{position:relative}
@@ -524,19 +528,19 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 :root[data-theme="dark"]{--cv1:#ea7a3a;--cv2:#4a90d9;--mut:#b9bcc1}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cv1:#ea7a3a;--cv2:#4a90d9}}
 /* prazo na comanda */
-body.tab-enc #view .w tbody tr{--pzc:transparent;background:linear-gradient(var(--pzc),var(--pzc)) top/100% 5px no-repeat,var(--pp)}
-body.tab-enc #view .w tbody tr.pz-late{--pzc:#dc2626}
-body.tab-enc #view .w tbody tr.pz-soon{--pzc:#f59e0b}
-body.tab-enc #view .w tbody tr.pz-ok{--pzc:#16a34a}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr{--pzc:transparent;background:linear-gradient(var(--pzc),var(--pzc)) top/100% 5px no-repeat,var(--pp)}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr.pz-late{--pzc:#dc2626}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr.pz-soon{--pzc:#f59e0b}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr.pz-ok{--pzc:#16a34a}
 .cd-pz{display:table;margin:0 auto 8px;font:800 11.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:99px;color:#fff}
 tr.pz-late .cd-pz{background:#dc2626;animation:cc-pulse 1.8s ease-in-out infinite}
 tr.pz-soon .cd-pz{background:#d97706}
 tr.pz-ok .cd-pz{background:#e7f3ea;color:#166534}
 @keyframes cc-pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
-body.tab-enc #view .w tbody td[data-cli]{cursor:pointer}
-body.tab-enc #view .w tbody td[data-cli]:hover{color:#c2410c}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-cli]{cursor:pointer}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-cli]:hover{color:#c2410c}
 /* arte na comanda */
-body.tab-enc #view .w tbody td.cd-art{display:block!important;padding:4px 0 8px!important;text-align:left!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-art{display:block!important;padding:4px 0 8px!important;text-align:left!important}
 .cd-up{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #cfc7b6;border-radius:10px;padding:12px;color:#6b6458;font:700 13.5px Manrope,system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .cd-up:hover{border-color:#c2410c;color:#c2410c;background:rgba(194,65,12,.05)}
 .cd-thumb{display:block;width:100%;padding:0!important;border:1px solid #e2dccd!important;border-radius:10px!important;overflow:hidden;background:#fff!important;cursor:zoom-in}
@@ -546,15 +550,15 @@ body.tab-enc #view .w tbody td.cd-art{display:block!important;padding:4px 0 8px!
 .cd-artb .pill,.cd-artb label.pill{cursor:pointer;min-width:0!important;font-size:12.5px!important;padding:4px 10px!important}
 /* sinal */
 .cd-sin{margin-left:6px;min-width:0!important}
-body.tab-enc #view .w tbody td.cd-sinal{font-size:13.5px!important;color:#7c2d12}
-body.tab-enc #view .w tbody td[data-l="Pagamento"]{flex-wrap:wrap}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-sinal{font-size:13.5px!important;color:#7c2d12}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l="Pagamento"]{flex-wrap:wrap}
 /* botoes enviar / imprimir */
 .cd-btn{display:inline-flex!important;align-items:center;gap:6px;font:700 13px Manrope,system-ui,sans-serif!important;padding:7px 12px!important;border-radius:99px!important;border:1px solid #d9d2c3!important;background:#fff!important;color:#3d3832!important;text-decoration:none;cursor:pointer;min-width:0!important}
 .cd-btn.wa{border-color:#86efac!important;color:#166534!important;background:#f0fdf4!important}
 .cd-btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.08)}
-body.tab-enc #view .w tbody td[data-l=""]:last-child{flex-wrap:wrap}
-body.tab-enc #view .w tbody td[data-l=""]:last-child>.cd-btn:first-child{margin-left:0!important}
-body.tab-enc #view .w tbody td[data-l=""]:last-child>.x:nth-last-child(2){margin-left:auto!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child{flex-wrap:wrap}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child>.cd-btn:first-child{margin-left:0!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child>.x:nth-last-child(2){margin-left:auto!important}
 #ccbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
 .cc-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
 .cc-leg span{display:inline-flex;align-items:center;gap:6px}
@@ -614,9 +618,9 @@ i.b1{background:var(--cv1)}i.b2{background:var(--cv2)}
 #ccth2 .cc-thb{background:rgba(255,255,255,.06);color:#dbe5ea;border:1px solid rgba(255,255,255,.14);width:100%;justify-content:center}
 @media(max-width:700px){#ccth2{display:none}}
 /* comanda continua papel no modo escuro; ajusta sombras */
-:root[data-theme="dark"] body.tab-enc #view .w tbody tr{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
-body.tab-enc #view .w tbody{align-items:start}
-body.tab-enc #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#22201c;--mut:#6b6458;--bd:#e3e1db;--card:#fff;--bg:#f6f5f2;--ac:#c2410c}
+:root[data-theme="dark"] body:is(.tab-enc,.tab-pap) #view .w tbody tr{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+body:is(.tab-enc,.tab-pap) #view .w tbody{align-items:start}
+body:is(.tab-enc,.tab-pap) #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#22201c;--mut:#6b6458;--bd:#e3e1db;--card:#fff;--bg:#f6f5f2;--ac:#c2410c}
 /* logo */
 .cc-brand{display:inline-flex;align-items:center;gap:9px}
 .cc-brand img{border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -629,7 +633,7 @@ body.tab-enc #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#2
 .cd-thumb::after{content:"Toque para ampliar";position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font:700 11px Manrope,system-ui,sans-serif;padding:4px 8px;border-radius:99px}
 .cd-artb{margin-top:8px!important}
 /* status em 3 blocos */
-body.tab-enc #view .w tbody td.cd-st{display:block!important;padding:12px 0 6px!important;margin-top:6px;border-top:1px dashed #ddd6c7!important;text-align:left!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td.cd-st{display:block!important;padding:12px 0 6px!important;margin-top:6px;border-top:1px dashed #ddd6c7!important;text-align:left!important}
 .st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .st{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
 .st small{font:700 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#4d473e;text-align:center}
@@ -640,14 +644,14 @@ body.tab-enc #view .w tbody td.cd-st{display:block!important;padding:12px 0 6px!
 .cd-chip.wa{border:1px solid #86efac!important;color:#166534!important;background:#f0fdf4!important}
 .cd-chip:hover{border-style:solid!important;border-color:#c2410c!important;color:#c2410c!important}
 /* rodape: enviar/imprimir a esquerda, editar/excluir a direita, sempre numa linha */
-body.tab-enc #view .w tbody td[data-l=""]:last-child{flex-wrap:nowrap!important;gap:6px!important}
-body.tab-enc #view .w tbody td[data-l=""]:last-child .x{flex:0 0 auto;width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%!important;padding:0!important}
-body.tab-enc #view .w tbody td[data-l=""]:last-child .x:hover{background:#f1ece2!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child{flex-wrap:nowrap!important;gap:6px!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child .x{flex:0 0 auto;width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%!important;padding:0!important}
+body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child .x:hover{background:#f1ece2!important}
 /* PC: comandas mais largas e da mesma altura por linha */
 @media(min-width:701px){
-  body.tab-enc #view .w tbody{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;align-items:stretch!important;gap:34px 22px!important}
-  body.tab-enc #view .w tbody tr{height:100%;box-sizing:border-box}
-  body.tab-enc #view .w tbody td[data-l=""]:last-child{margin-top:auto!important}
+  body:is(.tab-enc,.tab-pap) #view .w tbody{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;align-items:stretch!important;gap:34px 22px!important}
+  body:is(.tab-enc,.tab-pap) #view .w tbody tr{height:100%;box-sizing:border-box}
+  body:is(.tab-enc,.tab-pap) #view .w tbody td[data-l=""]:last-child{margin-top:auto!important}
   .cd-thumb img{height:200px!important}
 }
 /* escolha do WhatsApp */
@@ -670,6 +674,23 @@ body.tab-enc #view .w tbody td[data-l=""]:last-child .x:hover{background:#f1ece2
 button.wa-o{width:100%;text-align:left;font:inherit;cursor:pointer}
 .wa-o.dl{border-color:#e3e1db;background:#faf9f7;color:#22201c}.wa-o.dl svg{background:#6b6458}
 .wa-o.up{border-color:#fdba74;background:#fff7ed;color:#7c2d12}.wa-o.up svg{background:#c2410c}
+
+/* ===== v7: papel tambem em Pedidos, Cobranca, Produzir e Clientes ===== */
+body.tab-pap #view .w tbody td[data-l="Itens"]{display:block;text-align:left!important;font-size:16px;font-weight:800;white-space:pre-line;line-height:1.45;padding-bottom:6px!important}
+body.tab-pap #view .w tbody td[data-l="Itens"]::before{margin-bottom:4px}
+body.tab-pap #view .w tbody td[data-l="A receber"]{margin-top:6px;padding-top:10px!important;border-top:2px dashed #cfc7b6!important;font-size:21px;font-weight:800;color:#b91c1c}
+body.tab-pap #view .w tbody td[data-l="A receber"]::before{font-size:14px;color:#141210}
+body.tab-pap #view .w tbody td[data-l="Total"]{border-top:1px dashed #ddd6c7!important}
+body.tab-pap #view .w tbody td.cd-full{display:block!important}
+body.tab-pap #view .w tbody td.cd-full .pill{width:100%;padding:11px!important;font-size:14.5px!important;font-weight:800!important;border-radius:12px!important}
+body.tab-pap #view .w tbody td[data-l=""]:last-child .pill{flex:1 1 0;padding:10px!important;font-weight:800!important;border-radius:12px!important}
+body.tab-pap #view .w tbody td.cd-st:last-child{border-bottom:0!important}
+body.tab-pap #view .w tbody td[data-l="Peças"],body.tab-pap #view .w tbody td[data-l="Total comprado"]{font-size:15px}
+body.tab-pap #view .w tbody td[data-l="Devendo"]{font-size:17px;font-weight:800}
+body[data-pap="Clientes"] #view .w tbody tr{cursor:pointer}
+.cc-ok{display:inline-block;padding:3px 10px;border-radius:99px;background:#dcfce7;color:#166534;font:800 12.5px Manrope,system-ui,sans-serif}
+#view .cc-plain{overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:14px}
+body.tab-pap #view .w tbody td[data-l="Devendo"].r,body.tab-pap #view .w tbody td[data-l="Pagamento"].r{color:#b91c1c!important}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -715,7 +736,7 @@ function setSync(st,extra){CL.st=st;const e=document.getElementById("sync");if(!
  choose:`<div class="ch" style="margin-bottom:0"><b>Já existem dados na nuvem</b><p class="note">Escolha qual versão manter. A outra será substituída (faça um backup antes, na aba Backup).</p>${B("Usar os dados da nuvem neste aparelho","cloudDown()","p")} ${B("Substituir a nuvem pelos dados deste aparelho","cloudUp()")}</div>`,
  erro:`<span class="r">Nuvem: ${E(extra||"")}</span> ${B("Tentar de novo",CL.retry)}`};e.innerHTML=m[st]||""}
 async function cloudInit(){if(!SB)return;CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[];CL.on=false;CL.retry="cloudInit()";
- const id=SB_USER?SB_USER.id:null;
+ const id=SB_USER?(DONO||SB_USER.id):null;
  if(!id){setSync("off","Entre na sua conta para sincronizar.");return}
  CL.col=sbCol(id);
  try{CL.snaps=await Promise.all(DOCS.map(n=>CL.col.doc(n).get()))}catch(e){setSync("erro","não consegui acessar a nuvem ("+((e&&(e.code||e.message))||"?")+"). Seus dados continuam neste aparelho.");return}
@@ -1308,7 +1329,7 @@ function ccResize(f,max,qa){return new Promise((res,rej)=>{const u=URL.createObj
 async function ccArte(i,inp){const f=inp.files&&inp.files[0];inp.value="";const x=S.enc[i];if(!f||!x)return;
  if(!SB_USER||!SB||!SB.storage)return toast("Entre na sua conta e conecte à internet para guardar a arte.");
  toast("Enviando a arte…");
- try{const blob=await ccResize(f,1600,.86),path=SB_USER.id+"/"+(x.id||cid())+"-"+Date.now()+".jpg";
+ try{const blob=await ccResize(f,1600,.86),path=(DONO||SB_USER.id)+"/"+(x.id||cid())+"-"+Date.now()+".jpg";
   const{error}=await SB.storage.from("artes").upload(path,blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;
   const old=x.art;x.art=path;sv();draw();toast("Arte guardada na comanda.");if(old)SB.storage.from("artes").remove([old]).catch(()=>{})}
  catch(e){toast("Não consegui enviar a arte: "+(e&&e.message||e))}}
@@ -1409,15 +1430,15 @@ if(V.Resumo){const _res=V.Resumo;V.Resumo=function(){return _res.apply(this,argu
 
 // ---------- 9) copia de seguranca diaria na nuvem (ultimos 30 dias) ----------
 async function ccBackupDiario(){try{if(!SB_USER||!SB||lsGet(KC)!="1"||!CL.on||!S.enc)return;const d=today();if(lsGet("cc-bk-day")==d)return;
- const{error}=await SB.from("docs").upsert({user_id:SB_USER.id,name:"bk-"+d,v:pack(),by:"backup",t:Date.now(),updated_at:new Date().toISOString()});if(error)throw error;lsSet("cc-bk-day",d);
- const lim=new Date();lim.setDate(lim.getDate()-30);await SB.from("docs").delete().like("name","bk-%").lt("name","bk-"+iso(lim))}catch(e){}}
+ const{error}=await SB.from("docs").upsert({user_id:DONO||SB_USER.id,name:"bk-"+d,v:pack(),by:"backup",t:Date.now(),updated_at:new Date().toISOString()});if(error)throw error;lsSet("cc-bk-day",d);
+ const lim=new Date();lim.setDate(lim.getDate()-30);await SB.from("docs").delete().eq("user_id",DONO||SB_USER.id).like("name","bk-%").lt("name","bk-"+iso(lim))}catch(e){}}
 setTimeout(ccBackupDiario,20000);setInterval(ccBackupDiario,15*60000);
 async function ccBkList(){const el=document.getElementById("ccbk");if(!el)return;if(!SB_USER||!SB){el.innerHTML='<p class="note">Entre na sua conta para ver as cópias.</p>';return}
- try{const{data,error}=await SB.from("docs").select("name,updated_at").like("name","bk-%").order("name",{ascending:false});if(error)throw error;
+ try{const{data,error}=await SB.from("docs").select("name,updated_at").eq("user_id",DONO||SB_USER.id).like("name","bk-%").order("name",{ascending:false});if(error)throw error;
   el.innerHTML=data.length?data.map(r=>{const d=r.name.slice(3);return `<div class="cc-bk"><span><b>${fdd(d)}</b> <small class="note">salva às ${new Date(r.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></span><span><button onclick="ccBkGet('${d}',1)">Baixar</button> <button class="pill y" onclick="ccBkGet('${d}',0)">Restaurar</button></span></div>`}).join(""):'<p class="note">A primeira cópia é feita alguns segundos depois de abrir o app.</p>'}
  catch(e){el.innerHTML='<p class="note">Sem internet para listar as cópias agora.</p>'}}
 async function ccBkGet(d,dl){try{if(!dl&&!ask("bk"+d,"Restaurar a cópia de "+fdd(d)+"? Os dados atuais serão trocados por ela em todos os aparelhos."))return;
- const{data,error}=await SB.from("docs").select("v").eq("name","bk-"+d).maybeSingle();if(error||!data)throw error||new Error("cópia não encontrada");const v=data.v;
+ const{data,error}=await SB.from("docs").select("v").eq("user_id",DONO||SB_USER.id).eq("name","bk-"+d).maybeSingle();if(error||!data)throw error||new Error("cópia não encontrada");const v=data.v;
  if(dl){saveFile("controle-copia-"+d+".json",new Blob([JSON.stringify(v)],{type:"application/json"}),"application/json");return}
  if(!Array.isArray(v.enc))throw new Error("cópia inválida");S.enc=v.enc;S.cx=v.cx||[];S.est=v.est||[];Object.assign(S,v.cfg||{});sv();draw();toast("Cópia de "+fdd(d)+" restaurada.")}
  catch(e){toast("Não consegui: "+(e&&e.message||e))}}
@@ -1537,6 +1558,40 @@ async function ccMandaImg(m){const I=CC_IMG;if(!I)return;const close=()=>{const 
  const q=(I.ph?"phone="+I.ph+"&":"")+"text=";
  window.open(m==="web"?"https://web.whatsapp.com/send?"+q:"whatsapp://send?"+q,"_blank");close();
  toast(ok?"Imagem copiada. Na conversa do cliente, aperte Ctrl+V e depois Enter.":"Use Baixar imagem e arraste para a conversa.")}
+
+// ===================== v7: Pedidos, Cobranca, Produzir e Clientes no mesmo papel das comandas =====================
+const CC_PAP={"Pedidos":"Pedido","Cobrança":"Cobrança","Produzir":"Ordem de produção","Clientes":"Cliente"};
+function ccTxtTd(tr,l){const t=tr.querySelector(`td[data-l="${l}"]`);return t?t.textContent.trim():""}
+function ccChip(el,txt,cls){if(!el)return null;el.className="cd-chip"+(cls?" "+cls:"");el.textContent=txt;return el}
+function ccTiles(tr,labels){const tds=labels.map(l=>tr.querySelector(`td[data-l="${l}"]`));if(tds.some(t=>!t))return null;
+ const td=document.createElement("td");td.className="cd-st";td.setAttribute("data-l","");const g=document.createElement("div");g.className="st3";g.style.gridTemplateColumns=`repeat(${labels.length},minmax(0,1fr))`;
+ const ex=document.createElement("div");ex.className="st-x";
+ tds.forEach((t,k)=>{const d=document.createElement("div");d.className="st";d.innerHTML=`<small>${labels[k]}</small>`;const p=t.querySelector(".ent>.pill,.pill");if(p)d.appendChild(p);g.appendChild(d);
+  const av=t.querySelector(".av a.pill");if(av)ex.appendChild(ccChip(av,"Avisar que está pronto","wa"));
+  const nb=t.querySelector(".x");if(nb)ex.appendChild(ccChip(nb,"+ Celular do cliente"))});
+ td.appendChild(g);if(ex.children.length)td.appendChild(ex);tds[0].before(td);tds.forEach(t=>t.remove());return td}
+function ccPapel(){const on=!!CC_PAP[tab];document.body.classList.toggle("tab-pap",on);document.body.dataset.pap=on?tab:"";if(!on)return;
+ document.querySelectorAll("#view .w").forEach((w,wi)=>{
+  // em Produzir, o resumo por produto continua como lista simples
+  if(tab=="Produzir"&&!w.querySelector('tbody td[data-l="Cliente"]')){w.classList.remove("w");w.classList.add("cc-plain");return}
+  w.querySelectorAll("tbody tr").forEach((tr,n)=>{if(tr.dataset.pp||tr.querySelector("td[colspan]"))return;tr.dataset.pp=1;
+   const c=tr.children[0];if(!c)return;const nome=c.textContent.trim();
+   c.setAttribute("data-h",CC_PAP[tab]+(tab=="Pedidos"?" Nº "+String(n+1).padStart(3,"0"):""));c.setAttribute("data-cli",nome);c.title="Ver ficha do cliente";
+   if(tab=="Pedidos"){const it=tr.querySelector('td[data-l="Itens"]');if(it)it.innerHTML=it.innerHTML.replace(/<br\s*\/?>/g,"\n");
+    const pz=ccTxtTd(tr,"Prazo");c.setAttribute("data-d",pz?"Entrega até "+pz:"");
+    ccTiles(tr,["Produção","Pagamento","Entrega"]);
+    const ft=tr.querySelector('td[data-l=""]:last-child');if(ft)ft.querySelectorAll(".pill").forEach(b=>{b.classList.add("cd-btn");b.classList.remove("pill")})}
+   if(tab=="Cobrança"){c.setAttribute("data-d","Pagamento em aberto");const v=tr.querySelector('td[data-l="Valor"]');if(v)v.setAttribute("data-l","A receber");
+    const w2=tr.querySelector('td[data-l="WhatsApp"]');if(w2){const td=document.createElement("td");td.className="cd-st";td.setAttribute("data-l","");const ex=document.createElement("div");ex.className="st-x";
+     const a=w2.querySelector("a.pill");if(a)ex.appendChild(ccChip(a,"Cobrar no WhatsApp","wa"));const nb=w2.querySelector(".x");if(nb)ex.appendChild(ccChip(nb,(S.tel&&S.tel[nome])?"Trocar celular":"+ Celular do cliente"));
+     td.appendChild(ex);w2.replaceWith(td)}}
+   if(tab=="Produzir"){const pz=ccTxtTd(tr,"Prazo");if(pz)c.setAttribute("data-d","Entregar até "+pz);
+    if(tr.querySelector("[onclick*=\"'e')\"]")){c.setAttribute("data-h","Pronto para entregar");tr.classList.add("pz-ok")}
+    tr.querySelectorAll('td[data-l=""]').forEach(t=>{const a=t.querySelector("a.pill");if(!a||t.classList.contains("cd-full"))return;const ex=document.createElement("div");ex.className="st-x";ex.appendChild(ccChip(a,"Avisar que está pronto","wa"));const nb=t.querySelector(".x");if(nb)ex.appendChild(ccChip(nb,(S.tel&&S.tel[nome])?"Trocar celular":"+ Celular do cliente"));t.innerHTML="";t.className="cd-st";t.appendChild(ex)});
+    const b=tr.querySelector('td[data-l=""]:last-child');if(b)b.classList.add("cd-full")}
+   if(tab=="Clientes"){c.setAttribute("data-d","Toque para ver a ficha");const dv=tr.querySelector('td[data-l="Devendo"]');if(dv&&/^\s*[-–]\s*$/.test(dv.textContent))dv.innerHTML='<span class="cc-ok">Em dia</span>'}
+  })})}
+const _ccAfterPap=ccAfter;ccAfter=function(){try{ccPapel()}catch(e){console.error(e)}_ccAfterPap()};
 
 draw();
 sbStart();
