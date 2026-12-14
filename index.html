@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2227";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2325";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -518,6 +518,105 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
   ::-webkit-scrollbar-thumb:hover{background:rgba(120,120,120,.55);background-clip:padding-box}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ===================== Melhorias v4 ===================== */
+:root{--cv1:#c2410c;--cv2:#2a78b8}
+:root[data-theme="dark"]{--cv1:#ea7a3a;--cv2:#4a90d9;--mut:#b9bcc1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cv1:#ea7a3a;--cv2:#4a90d9}}
+/* prazo na comanda */
+body.tab-enc #view .w tbody tr{--pzc:transparent;background:linear-gradient(var(--pzc),var(--pzc)) top/100% 5px no-repeat,var(--pp)}
+body.tab-enc #view .w tbody tr.pz-late{--pzc:#dc2626}
+body.tab-enc #view .w tbody tr.pz-soon{--pzc:#f59e0b}
+body.tab-enc #view .w tbody tr.pz-ok{--pzc:#16a34a}
+.cd-pz{display:table;margin:0 auto 8px;font:800 11.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:99px;color:#fff}
+tr.pz-late .cd-pz{background:#dc2626;animation:cc-pulse 1.8s ease-in-out infinite}
+tr.pz-soon .cd-pz{background:#d97706}
+tr.pz-ok .cd-pz{background:#e7f3ea;color:#166534}
+@keyframes cc-pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
+body.tab-enc #view .w tbody td[data-cli]{cursor:pointer}
+body.tab-enc #view .w tbody td[data-cli]:hover{color:#c2410c}
+/* arte na comanda */
+body.tab-enc #view .w tbody td.cd-art{display:block!important;padding:4px 0 8px!important;text-align:left!important}
+.cd-up{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #cfc7b6;border-radius:10px;padding:12px;color:#6b6458;font:700 13.5px Manrope,system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.cd-up:hover{border-color:#c2410c;color:#c2410c;background:rgba(194,65,12,.05)}
+.cd-thumb{display:block;width:100%;padding:0!important;border:1px solid #e2dccd!important;border-radius:10px!important;overflow:hidden;background:#fff!important;cursor:zoom-in}
+.cd-thumb img{display:block;width:100%;height:170px;object-fit:contain;background:#fff;transition:transform .35s var(--ease)}
+.cd-thumb:hover img{transform:scale(1.04)}
+.cd-artb{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.cd-artb .pill,.cd-artb label.pill{cursor:pointer;min-width:0!important;font-size:12.5px!important;padding:4px 10px!important}
+/* sinal */
+.cd-sin{margin-left:6px;min-width:0!important}
+body.tab-enc #view .w tbody td.cd-sinal{font-size:13.5px!important;color:#7c2d12}
+body.tab-enc #view .w tbody td[data-l="Pagamento"]{flex-wrap:wrap}
+/* botoes enviar / imprimir */
+.cd-btn{display:inline-flex!important;align-items:center;gap:6px;font:700 13px Manrope,system-ui,sans-serif!important;padding:7px 12px!important;border-radius:99px!important;border:1px solid #d9d2c3!important;background:#fff!important;color:#3d3832!important;text-decoration:none;cursor:pointer;min-width:0!important}
+.cd-btn.wa{border-color:#86efac!important;color:#166534!important;background:#f0fdf4!important}
+.cd-btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+body.tab-enc #view .w tbody td[data-l=""]:last-child{flex-wrap:wrap}
+body.tab-enc #view .w tbody td[data-l=""]:last-child>.cd-btn:first-child{margin-left:0!important}
+body.tab-enc #view .w tbody td[data-l=""]:last-child>.x:nth-last-child(2){margin-left:auto!important}
+#ccbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.cc-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.cc-leg span{display:inline-flex;align-items:center;gap:6px}
+.cc-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cc-leg i.l{background:#dc2626}.cc-leg i.s{background:#f59e0b}.cc-leg i.o{background:#16a34a}
+/* ficha do cliente */
+.cf-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.cf-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;flex:0 0 auto;box-shadow:0 4px 12px rgba(194,65,12,.3)}
+.cf-nm{font-size:20px}
+.cf .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cf .kpis .k b{font-size:18px!important}
+.cf-t{margin:14px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.cf-top5{display:flex;flex-wrap:wrap;gap:6px}
+.cf-chip{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;font-size:13.5px}
+.cf-hist{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.cf-h{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;font-size:14px}
+.cf-dt{color:var(--mut);font-size:12.5px;white-space:nowrap}.cf-v{font-weight:700;white-space:nowrap}.cf-h .pill{min-width:0!important;font-size:12px!important;padding:3px 9px!important}
+@media(max-width:700px){.cf .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cf-h{grid-template-columns:1fr auto;}.cf-h .cf-it{grid-column:1/-1;order:-1;font-weight:600}}
+#view td.c{cursor:pointer}
+#view td.c:hover{color:var(--ac)}
+/* grafico */
+.cc-chart,.cc-topp{margin-top:14px}
+.cc-chh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-chh h3{margin:0}
+.cc-lg{display:flex;gap:14px;font-size:13px;color:var(--mut)}
+.cc-lg span,.cc-tip div{display:inline-flex;align-items:center;gap:6px}
+.cc-lg i,.cc-tip i{width:11px;height:11px;border-radius:3px;display:inline-block}
+i.b1{background:var(--cv1)}i.b2{background:var(--cv2)}
+.cc-wrap{position:relative;margin-top:8px}
+.cc-ch{width:100%;height:auto;display:block;overflow:visible}
+.cc-ch .gl{stroke:var(--bd);stroke-width:1}
+.cc-ch .ax{fill:var(--mut);font-size:12px;font-family:inherit}
+.cc-ch path.b1{fill:var(--cv1)}.cc-ch path.b2{fill:var(--cv2)}
+.cc-ch .hit{fill:transparent;cursor:pointer}
+.cc-ch .cc-g{transition:opacity .2s}.cc-ch .cc-g.dim{opacity:.35}
+#view.cc-in .cc-ch path{animation:cc-grow .7s var(--ease) both;transform-box:fill-box;transform-origin:bottom}
+@keyframes cc-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cc-tip{position:absolute;display:none;pointer-events:none;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 8px 22px rgba(0,0,0,.14);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.6;z-index:2;flex-direction:column}
+.cc-tip div{display:flex}
+.cc-tab{margin-top:10px;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.cc-tab table{width:100%;min-width:0!important;margin-top:8px}
+.cc-tp{margin:10px 0}
+.cc-tpn{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.cc-tpn b{white-space:nowrap;font-size:13px}
+.cc-tpb{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.cc-tpb i{display:block;height:100%;background:var(--cv1);border-radius:99px;transition:width .8s var(--ease)}
+#view.cc-in .cc-tpb i{animation:cc-wid .9s var(--ease) both}
+@keyframes cc-wid{from{width:0!important}}
+/* copias */
+.cc-bk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.cc-bk:first-child{border-top:0}
+/* botao de tema */
+.cc-thb{display:inline-flex!important;align-items:center;gap:6px;font-size:13px!important;padding:6px 11px!important;border-radius:99px!important;cursor:pointer}
+#topbar .cc-thb{margin-left:auto;background:transparent;color:#fff;border:1px solid #4a5d6b}
+#topbar .cc-thb span{display:none}
+#ccth2{padding:0 14px 8px}
+#ccth2 .cc-thb{background:rgba(255,255,255,.06);color:#dbe5ea;border:1px solid rgba(255,255,255,.14);width:100%;justify-content:center}
+@media(max-width:700px){#ccth2{display:none}}
+/* comanda continua papel no modo escuro; ajusta sombras */
+:root[data-theme="dark"] body.tab-enc #view .w tbody tr{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+body.tab-enc #view .w tbody{align-items:start}
+body.tab-enc #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#22201c;--mut:#6b6458;--bd:#e3e1db;--card:#fff;--bg:#f6f5f2;--ac:#c2410c}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><i></i>Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1107,7 +1206,7 @@ function comandas(){const ce=tab=="Encomendas"||tab=="Finalizados";document.body
   if(x.ds&&!tr.querySelector(".cd-ds")){const td=document.createElement("td");td.className="cd-ds";td.setAttribute("data-l","Obs.");td.textContent=x.ds;tr.children[1].after(td)}
   const q=tr.querySelector('td[data-l="Qtd"]');if(q&&x.u)q.textContent=x.q+" × "+rs(x.u)})}
 const _drawCmd=draw;
-draw=function(k){_drawCmd(k);try{comandas()}catch(e){}};
+draw=function(k){_drawCmd(k);try{comandas()}catch(e){}if(typeof ccAfter=="function")ccAfter()};
 // ===== Aba Finalizados: encomendas feitas, pagas e entregues =====
 IC.Finalizados='<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>';
 PHS.Finalizados="Encomendas feitas, pagas e entregues";
@@ -1133,6 +1232,155 @@ document.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p)re
  setTimeout(()=>{const n=document.querySelector(`.pill[onclick="${sel.replace(/"/g,'\\"')}"]`);if(n){n.classList.add("cc-flash");setTimeout(()=>n.classList.remove("cc-flash"),450)}},0)},true);
 const _drawAnim=draw;
 draw=function(k){_drawAnim(k);try{ccAnim()}catch(e){}};
+
+// ===================== Melhorias v4 =====================
+// arte na comanda, prazo com cores, sinal pago, enviar/imprimir comanda,
+// ficha do cliente, alerta de estoque, grafico mensal, backup diario, modo escuro
+const CCR=v=>"R$\u00a0"+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ccTot=x=>(+x.q||0)*(+x.u||0);
+const ccFalta=x=>Math.max(0,ccTot(x)-paidAmt(x));
+const ccNo=i=>String(i+1).padStart(3,"0");
+const ccLoja=()=>S.loja||"Kodhack Personalizados";
+const ccIsWV=/; wv\)/.test(navigator.userAgent);
+function ccDias(pz){if(!pz)return null;const a=new Date(today()+"T00:00:00"),b=new Date(String(pz).slice(0,10)+"T00:00:00");if(isNaN(b))return null;return Math.round((b-a)/864e5)}
+function ccPrazo(x){if(x.e)return null;const d=ccDias(x.pz);if(d===null)return null;
+ if(d<0)return{c:"late",t:"Atrasada "+(-d)+(d==-1?" dia":" dias"),d};if(d==0)return{c:"soon",t:"Vence hoje",d};if(d==1)return{c:"soon",t:"Vence amanhã",d};return{c:"ok",t:"Faltam "+d+" dias",d}}
+const ccIdx=tr=>{const b=tr.querySelector("[onclick^=\"ed('enc',\"]");if(!b)return -1;const m=b.getAttribute("onclick").match(/\d+/);return m?+m[0]:-1};
+
+// ---------- 1) arte / foto na comanda (guardada na nuvem, pasta privada da conta) ----------
+const ART={};
+async function ccArteUrl(p){if(ART[p])return ART[p];if(!SB||!SB.storage)throw new Error("sem conexão");const{data,error}=await SB.storage.from("artes").createSignedUrl(p,604800);if(error)throw error;return ART[p]=data.signedUrl}
+function ccLoadArts(){document.querySelectorAll("#view img[data-art]").forEach(async im=>{try{im.src=await ccArteUrl(im.dataset.art)}catch(e){im.replaceWith(Object.assign(document.createElement("span"),{className:"note",textContent:"Arte guardada (abra com internet para ver)"}))}})}
+function ccResize(f,max,qa){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("imagem inválida")),"image/jpeg",qa)};im.onerror=()=>rej(new Error("não consegui abrir essa imagem"));im.src=u})}
+async function ccArte(i,inp){const f=inp.files&&inp.files[0];inp.value="";const x=S.enc[i];if(!f||!x)return;
+ if(!SB_USER||!SB||!SB.storage)return toast("Entre na sua conta e conecte à internet para guardar a arte.");
+ toast("Enviando a arte…");
+ try{const blob=await ccResize(f,1600,.86),path=SB_USER.id+"/"+(x.id||cid())+"-"+Date.now()+".jpg";
+  const{error}=await SB.storage.from("artes").upload(path,blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;
+  const old=x.art;x.art=path;sv();draw();toast("Arte guardada na comanda.");if(old)SB.storage.from("artes").remove([old]).catch(()=>{})}
+ catch(e){toast("Não consegui enviar a arte: "+(e&&e.message||e))}}
+function ccArteDel(i){const x=S.enc[i];if(!x||!x.art)return;if(!ask("artdel"+i,"Remover a arte desta comanda?"))return;const p=x.art;delete x.art;sv();draw();if(SB&&SB.storage)SB.storage.from("artes").remove([p]).catch(()=>{})}
+function ccArteVer(p){ccArteUrl(p).then(u=>box("Arte da comanda",`<img src="${u}" alt="Arte" style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto"><div class="bar" style="margin-top:12px;justify-content:center"><a class="pill g" href="${u}" target="_blank" rel="noopener">Abrir em tamanho real</a></div>`)).catch(()=>toast("Sem internet para abrir a arte."))}
+
+// ---------- 3) sinal pago ----------
+function ccSinal(i){const x=S.enc[i];if(!x)return;const f=ccFalta(x);
+ dlg("Sinal / pagamento parcial — "+x.c.trim(),[["v","Valor recebido agora (R$) — falta "+R(f),"number",""]],r=>{const a=num(r[0]);if(!(a>0))return;
+  if(a>f+0.005)return toast("Valor maior que o que falta ("+R(f)+").");x.pg=+((x.pg||0)+a).toFixed(2);if(x.pg>=ccTot(x)-0.005){x.pg=0;setPaid(x,1)}sv();draw();toast("Registrado "+R(a)+". Lance o dinheiro na aba Caixa se quiser que entre no saldo.")})}
+
+// ---------- 4) enviar comanda no WhatsApp ----------
+function ccTxt(i){const x=S.enc[i],pg=paidAmt(x);const L=["*COMANDA Nº "+ccNo(i)+"* — "+ccLoja(),"","Cliente: "+x.c.trim()];
+ if(x.dt)L.push("Pedido em: "+fdd(x.dt));L.push("Produto: "+x.q+"x "+x.pr.trim());if(x.ds)L.push("Obs.: "+x.ds);
+ L.push("Valor: "+x.q+" × "+R(+x.u||0),"*Total: "+R(ccTot(x))+"*");
+ if(x.p)L.push("Pagamento: pago");else if(pg>0)L.push("Sinal pago: "+R(pg)+" | Falta: "+R(ccFalta(x)));else L.push("Pagamento: a combinar");
+ if(x.pz)L.push("Prazo de entrega: "+fdd(x.pz));L.push("","Por favor, confira os dados e me confirme.");return L.join("\n")}
+
+// ---------- 5) imprimir comanda(s) ----------
+function ccTicketHTML(i){const x=S.enc[i],pg=paidAmt(x),E2=s=>E(String(s??""));
+ return `<div class="tk"><div class="tk-h">${E2(ccLoja())}</div><div class="tk-n">COMANDA Nº ${ccNo(i)}</div><div class="tk-c">${E2(x.c.trim())}</div>${x.dt?`<div class="tk-d">Pedido em ${fdd(x.dt)}</div>`:""}<hr>
+ <div class="tk-p">${E2(x.q+"x "+x.pr.trim())}</div>${x.ds?`<div class="tk-o">Obs.: ${E2(x.ds)}</div>`:""}
+ <div class="tk-r"><span>Valor</span><span>${x.q} × ${R(+x.u||0)}</span></div>${x.pz?`<div class="tk-r"><span>Prazo</span><span>${fdd(x.pz)}</span></div>`:""}<hr>
+ <div class="tk-r tk-t"><span>TOTAL</span><span>${R(ccTot(x))}</span></div>
+ <div class="tk-r"><span>Pagamento</span><span>${x.p?"Pago":pg>0?"Sinal "+R(pg)+" · falta "+R(ccFalta(x)):"A receber"}</span></div>
+ <div class="tk-r"><span>Produção</span><span>${x.f?"Finalizado":"A fazer"}</span></div><div class="tk-r"><span>Entrega</span><span>${x.e?"Entregue":"A entregar"}</span></div></div>`}
+function ccPrint(ix){if(!ix.length)return toast("Nenhuma comanda para imprimir.");if(ccIsWV)return toast("No celular não dá para imprimir direto. Imprima pelo computador ou envie a comanda pelo WhatsApp.");
+ let r=document.getElementById("rec");if(!r){r=document.createElement("div");r.id="rec";document.body.appendChild(r)}
+ r.innerHTML=`<style>#rec .tk{width:72mm;font:13px/1.45 ui-monospace,Consolas,"Courier New",monospace;color:#000;padding:4mm 2mm;page-break-inside:avoid;break-inside:avoid;border-bottom:1px dashed #000;margin-bottom:4mm}#rec .tk-h{text-align:center;font-weight:700;font-size:14px}#rec .tk-n{text-align:center;letter-spacing:.15em;font-size:11px;margin-top:2px}#rec .tk-c{text-align:center;font-weight:800;font-size:17px;margin-top:4px}#rec .tk-d{text-align:center;font-size:11px}#rec hr{border:0;border-top:1px dashed #000;margin:6px 0}#rec .tk-p{font-weight:800;font-size:14px}#rec .tk-o{font-style:italic;font-size:12px;margin:2px 0}#rec .tk-r{display:flex;justify-content:space-between;gap:8px}#rec .tk-t{font-weight:800;font-size:16px}@page{margin:6mm}</style>`+ix.map(ccTicketHTML).join("");
+ setTimeout(()=>window.print(),60)}
+function ccPrintAbertas(){const ix=[...document.querySelectorAll("#view .w tbody tr")].map(ccIdx).filter(i=>i>=0);ccPrint(ix)}
+
+// ---------- 6) ficha do cliente ----------
+function ccFicha(c){c=String(c||"").trim();if(!c)return;const its=S.enc.map((x,i)=>[x,i]).filter(([x])=>x.c.trim()==c);if(!its.length)return;
+ const tot=sum(its,([x])=>ccTot(x)),pg=sum(its,([x])=>paidAmt(x)),dev=Math.max(0,tot-pg),ped=new Set(its.map(([x,i])=>x.ped||("s"+i))).size,pcs=sum(its,([x])=>+x.q||0);
+ const P={};its.forEach(([x])=>{const k=x.pr.trim();P[k]=(P[k]||0)+(+x.q||0)});const top=Object.entries(P).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const tel=(S.tel&&S.tel[c])||"",first=c.split(/\s+/)[0];
+ const hist=its.slice().sort((a,b)=>String(b[0].dt||"").localeCompare(String(a[0].dt||""))).map(([x])=>{const st=x.f&&x.p&&x.e?'<span class="pill g">Finalizada</span>':`<span class="pill ${x.p?"g":"r"}">${x.p?"Pago":"A receber"}</span>`;return `<div class="cf-h"><span class="cf-dt">${fdd(x.dt)||"—"}</span><span class="cf-it">${E(x.q+"x "+x.pr.trim())}</span><span class="cf-v">${R(ccTot(x))}</span>${st}</div>`}).join("");
+ const q=s=>String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
+ box("Ficha do cliente",`<div class="cf"><div class="cf-top"><div class="cf-av">${E(first.slice(0,1).toUpperCase())}</div><div><b class="cf-nm">${E(c)}</b><div class="note" style="margin:2px 0 0">${tel?"Celular: "+E(fmtTel(tel)):"Sem celular salvo"}</div></div></div>
+ ${kp([["Total comprado",R(tot)],["Já pagou",R(pg),"g"],["Devendo",R(dev),dev>0.005?"r":""],["Pedidos",ped],["Peças",pcs],["Ticket médio",R(ped?tot/ped:0)]])}
+ <div class="bar" style="margin:4px 0 14px"><a class="pill g" target="_blank" rel="noopener" href="${wl(c,"Oi "+first+"!")}">Conversar no WhatsApp</a><button class="pill" onclick="setTelC('${q(c)}')">${tel?"Trocar celular":"Salvar celular"}</button>${dev>0.005?`<a class="pill y" target="_blank" rel="noopener" href="${wl(c,fm("cobranca",{nome:first,valor:R(dev),itens:its.filter(([x])=>!x.p).map(([x])=>x.q+"x "+x.pr.trim()).join(", ")}))}">Cobrar ${R(dev)}</a>`:""}</div>
+ ${top.length?`<h4 class="cf-t">O que mais pede</h4><div class="cf-top5">${top.map(([p,n])=>`<span class="cf-chip">${E(p)} <b>${n}</b></span>`).join("")}</div>`:""}
+ <h4 class="cf-t">Histórico</h4><div class="cf-hist">${hist}</div></div>`)}
+document.addEventListener("click",e=>{const td=e.target.closest("#view td[data-cli], #view td.c");if(!td||e.target.closest("button,a,input,label,select"))return;
+ const n=td.getAttribute("data-cli")||[...td.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent).join("").trim()||td.textContent.trim();if(S.enc.some(x=>x.c.trim()==n.trim()))ccFicha(n)});
+
+// ---------- 7) alerta de estoque baixo ao lancar encomenda ----------
+if(typeof addEnc=="function"){const _addEnc=addEnc;addEnc=function(){const b=S.est.map(e=>+e.q||0);_addEnc.apply(this,arguments);
+ const low=S.est.filter((e,k)=>k<b.length&&(+e.q||0)<b[k]&&(+e.m||0)>0&&(+e.q||0)<(+e.m||0));
+ if(low.length)setTimeout(()=>toast("Estoque baixo: "+low.map(e=>e.p+" ("+e.q+", mínimo "+e.m+")").join("; ")+". Veja em Compras."),700)}}
+
+// ---------- comandas: injeta prazo, arte, sinal e acoes ----------
+function ccExtras(){if(!document.body.classList.contains("tab-enc"))return;const tb=document.querySelector("#view .w tbody");if(!tb)return;
+ const rows=[...tb.querySelectorAll("tr")];
+ rows.forEach(tr=>{const i=ccIdx(tr),x=S.enc[i];if(!x||tr.dataset.cc)return;tr.dataset.cc=1;
+  const c=tr.children[0];c.setAttribute("data-cli",x.c.trim());c.title="Ver ficha do cliente";
+  const pz=ccPrazo(x);if(pz){tr.classList.add("pz-"+pz.c);c.insertAdjacentHTML("afterbegin",`<span class="cd-pz">${pz.t}</span>`);tr.dataset.pz=pz.d}
+  const after=tr.querySelector("td.cd-ds")||tr.querySelector('td[data-l="Produto"]');
+  if(after){const td=document.createElement("td");td.className="cd-art";td.setAttribute("data-l","");
+   td.innerHTML=x.art?`<button class="cd-thumb" onclick="ccArteVer('${x.art}')" title="Ver arte"><img data-art="${E(x.art)}" alt="Arte da comanda"></button><div class="cd-artb"><label class="pill">Trocar<input type="file" accept="image/*" hidden onchange="ccArte(${i},this)"></label><button class="pill r" onclick="ccArteDel(${i})">Remover</button></div>`
+    :`<label class="cd-up"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Anexar arte ou foto<input type="file" accept="image/*" hidden onchange="ccArte(${i},this)"></label>`;
+   after.after(td)}
+  const pgT=tr.querySelector('td[data-l="Pagamento"]');
+  if(pgT&&!x.p){pgT.insertAdjacentHTML("beforeend",`<button class="pill y cd-sin" onclick="ccSinal(${i})">+ Sinal</button>`);
+   const pg=paidAmt(x);if(pg>0.005){const td=document.createElement("td");td.className="cd-sinal";td.setAttribute("data-l","Sinal pago");td.innerHTML=`<span><b>${R(pg)}</b> · falta <b>${R(ccFalta(x))}</b></span>`;pgT.after(td)}}
+  const ac=tr.querySelector('td[data-l=""]:last-child');
+  if(ac){ac.insertAdjacentHTML("afterbegin",`<a class="cd-btn wa" target="_blank" rel="noopener" href="${wl(x.c,ccTxt(i))}" title="Enviar comanda para o cliente confirmar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar</a>${ccIsWV?"":`<button class="cd-btn" onclick="ccPrint([${i}])" title="Imprimir esta comanda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir</button>`}`)}});
+ // 2) mais urgentes primeiro (so em Encomendas)
+ if(tab=="Encomendas"){const k=tr=>tr.dataset.pz!==undefined?+tr.dataset.pz:9999;rows.slice().sort((a,b)=>k(a)-k(b)).forEach(tr=>tb.appendChild(tr))}
+ // barra: imprimir todas + legenda de cores
+ const w=document.querySelector("#view .w");if(w&&!document.getElementById("ccbar")){const n=rows.filter(tr=>ccIdx(tr)>=0).length;
+  w.insertAdjacentHTML("beforebegin",`<div id="ccbar"><div class="cc-leg">${tab=="Encomendas"?'<span><i class="l"></i>Atrasada</span><span><i class="s"></i>Vence hoje/amanhã</span><span><i class="o"></i>No prazo</span>':""}</div>${!ccIsWV&&n?`<button onclick="ccPrintAbertas()">Imprimir ${n} comanda${n==1?"":"s"}</button>`:""}</div>`)}
+ ccLoadArts()}
+
+// ---------- 8) grafico mensal no Resumo ----------
+function ccChart(){const N=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],d=new Date(),ms=[];
+ for(let k=5;k>=0;k--){const t=new Date(d.getFullYear(),d.getMonth()-k,1);ms.push({k:t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"),l:N[t.getMonth()],y:t.getFullYear(),v:0,l2:0})}
+ S.enc.forEach(x=>{const m=ms.find(m=>String(x.dt||"").startsWith(m.k));if(m){m.v+=ccTot(x);m.l2+=(+x.q||0)*((+x.u||0)-(+x.co||0))}});
+ const P={};S.enc.forEach(x=>{const k=x.pr.trim();if(!k)return;P[k]=P[k]||{q:0,v:0};P[k].q+=+x.q||0;P[k].v+=ccTot(x)});const top=Object.entries(P).sort((a,b)=>b[1].q-a[1].q).slice(0,5),tq=top.length?top[0][1].q:1;
+ const W=600,H=230,pl=56,pr=8,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(1,...ms.map(m=>Math.max(m.v,m.l2)));
+ const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),s=v/p;return(s<=1?1:s<=2?2:s<=5?5:10)*p},top_=nice(mx),ticks=[0,.25,.5,.75,1].map(f=>f*top_);
+ const gw=iw/ms.length,bw=Math.min(26,(gw-18)/2),Y=v=>pt+ih-(v/top_)*ih;
+ const bar=(x,v,cl)=>{const h=Math.max(0,(v/top_)*ih);if(h<.5)return"";const r=Math.min(4,h,bw/2),y=pt+ih-h;return `<path class="${cl}" d="M${x},${pt+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${pt+ih}Z"/>`};
+ const sh=v=>v>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":Math.round(v).toLocaleString("pt-BR");
+ const svg=`<svg class="cc-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendas e lucro dos últimos 6 meses">${ticks.map(t=>`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${pl-8}" y="${Y(t)+4}" text-anchor="end">${sh(t)}</text>`).join("")}
+ ${ms.map((m,j)=>{const cx=pl+gw*j+gw/2,x1=cx-bw-1,x2=cx+1;return `<g class="cc-g" data-j="${j}">${bar(x1,m.v,"b1")}${bar(x2,m.l2,"b2")}<text class="ax" x="${cx}" y="${H-8}" text-anchor="middle">${m.l}</text><rect class="hit" x="${pl+gw*j}" y="${pt}" width="${gw}" height="${ih}"/></g>`}).join("")}</svg>`;
+ window._ccMs=ms;
+ return `<div class="ch cc-chart"><div class="cc-chh"><h3>Vendas e lucro por mês</h3><div class="cc-lg"><span><i class="b1"></i>Vendas</span><span><i class="b2"></i>Lucro</span></div></div><div class="cc-wrap">${svg}<div class="cc-tip" id="cctip"></div></div>
+ <details class="cc-tab"><summary>Ver em tabela</summary><table><thead><tr><th>Mês</th><th class="n">Vendas</th><th class="n">Lucro</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${m.l}/${m.y}</td><td class="n">${R(m.v)}</td><td class="n">${R(m.l2)}</td></tr>`).join("")}</tbody></table></details></div>
+ ${top.length?`<div class="ch cc-topp"><h3>Produtos que mais vendem</h3>${top.map(([p,o])=>`<div class="cc-tp"><div class="cc-tpn"><span>${E(p)}</span><b>${o.q} pç · ${R(o.v)}</b></div><div class="cc-tpb"><i style="width:${Math.max(4,o.q/tq*100)}%"></i></div></div>`).join("")}</div>`:""}`}
+function ccChartBind(){const w=document.querySelector(".cc-wrap");if(!w)return;const tip=document.getElementById("cctip");
+ const show=g=>{const m=window._ccMs[+g.dataset.j];w.querySelectorAll(".cc-g").forEach(x=>x.classList.toggle("dim",x!==g));tip.innerHTML=`<b>${m.l}/${m.y}</b><div><i class="b1"></i>Vendas <b>${R(m.v)}</b></div><div><i class="b2"></i>Lucro <b>${R(m.l2)}</b></div>`;tip.style.display="block";
+  const r=g.querySelector(".hit").getBoundingClientRect(),wr=w.getBoundingClientRect();let L=r.left-wr.left+r.width/2-tip.offsetWidth/2;L=Math.max(0,Math.min(wr.width-tip.offsetWidth,L));tip.style.left=L+"px";tip.style.top="4px"};
+ const hide=()=>{tip.style.display="none";w.querySelectorAll(".cc-g").forEach(x=>x.classList.remove("dim"))};
+ w.querySelectorAll(".cc-g").forEach(g=>{g.addEventListener("mouseenter",()=>show(g));g.addEventListener("click",()=>show(g))});w.addEventListener("mouseleave",hide)}
+if(V.Resumo){const _res=V.Resumo;V.Resumo=function(){return _res.apply(this,arguments)+ccChart()}}
+
+// ---------- 9) copia de seguranca diaria na nuvem (ultimos 30 dias) ----------
+async function ccBackupDiario(){try{if(!SB_USER||!SB||lsGet(KC)!="1"||!CL.on||!S.enc)return;const d=today();if(lsGet("cc-bk-day")==d)return;
+ const{error}=await SB.from("docs").upsert({user_id:SB_USER.id,name:"bk-"+d,v:pack(),by:"backup",t:Date.now(),updated_at:new Date().toISOString()});if(error)throw error;lsSet("cc-bk-day",d);
+ const lim=new Date();lim.setDate(lim.getDate()-30);await SB.from("docs").delete().like("name","bk-%").lt("name","bk-"+iso(lim))}catch(e){}}
+setTimeout(ccBackupDiario,20000);setInterval(ccBackupDiario,15*60000);
+async function ccBkList(){const el=document.getElementById("ccbk");if(!el)return;if(!SB_USER||!SB){el.innerHTML='<p class="note">Entre na sua conta para ver as cópias.</p>';return}
+ try{const{data,error}=await SB.from("docs").select("name,updated_at").like("name","bk-%").order("name",{ascending:false});if(error)throw error;
+  el.innerHTML=data.length?data.map(r=>{const d=r.name.slice(3);return `<div class="cc-bk"><span><b>${fdd(d)}</b> <small class="note">salva às ${new Date(r.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></span><span><button onclick="ccBkGet('${d}',1)">Baixar</button> <button class="pill y" onclick="ccBkGet('${d}',0)">Restaurar</button></span></div>`}).join(""):'<p class="note">A primeira cópia é feita alguns segundos depois de abrir o app.</p>'}
+ catch(e){el.innerHTML='<p class="note">Sem internet para listar as cópias agora.</p>'}}
+async function ccBkGet(d,dl){try{if(!dl&&!ask("bk"+d,"Restaurar a cópia de "+fdd(d)+"? Os dados atuais serão trocados por ela em todos os aparelhos."))return;
+ const{data,error}=await SB.from("docs").select("v").eq("name","bk-"+d).maybeSingle();if(error||!data)throw error||new Error("cópia não encontrada");const v=data.v;
+ if(dl){saveFile("controle-copia-"+d+".json",new Blob([JSON.stringify(v)],{type:"application/json"}),"application/json");return}
+ if(!Array.isArray(v.enc))throw new Error("cópia inválida");S.enc=v.enc;S.cx=v.cx||[];S.est=v.est||[];Object.assign(S,v.cfg||{});sv();draw();toast("Cópia de "+fdd(d)+" restaurada.")}
+ catch(e){toast("Não consegui: "+(e&&e.message||e))}}
+if(V.Backup){const _bk=V.Backup;V.Backup=function(){return `<div class="ch"><h3>Cópias automáticas na nuvem</h3><p class="note" style="margin-top:0">Todo dia o app guarda sozinho uma cópia de tudo. Ficam as dos últimos 30 dias. Se algo for apagado sem querer, é só restaurar.</p><div id="ccbk"><p class="note">Carregando…</p></div></div>`+_bk.apply(this,arguments)}}
+
+// ---------- 10) modo escuro ----------
+const CC_TH={auto:["Automático",'<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'],claro:["Claro",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],escuro:["Escuro",'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>']};
+function ccTheme(set){let m=set||lsGet("cc-theme")||"auto";if(!CC_TH[m])m="auto";if(set)lsSet("cc-theme",m);
+ if(m=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",m=="escuro"?"dark":"light");
+ document.querySelectorAll(".cc-thb").forEach(b=>{b.innerHTML=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CC_TH[m][1]}</svg><span>${CC_TH[m][0]}</span>`;b.title="Tema: "+CC_TH[m][0]+" (toque para trocar)"})}
+function ccThemeNext(){const o=["auto","claro","escuro"],m=lsGet("cc-theme")||"auto";ccTheme(o[(o.indexOf(m)+1)%3])}
+(function(){const tb=document.getElementById("topbar");if(tb&&!tb.querySelector(".cc-thb"))tb.insertAdjacentHTML("beforeend",'<button class="cc-thb" onclick="ccThemeNext()"></button>');
+ const br=document.querySelector("#side .brand");if(br&&!document.getElementById("ccth2"))br.insertAdjacentHTML("afterend",'<div id="ccth2"><button class="cc-thb" onclick="ccThemeNext()"></button></div>');ccTheme()})();
+
+// ---------- liga tudo apos cada desenho da tela ----------
+function ccAfter(){try{ccExtras()}catch(e){console.error(e)}if(tab=="Resumo")ccChartBind();if(tab=="Backup")ccBkList()}
 
 draw();
 sbStart();
