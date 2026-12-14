@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2327";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-13.2341";
 let SB=null,SB_USER=null,_sbCh=null;
 function sbCol(uid){
  const subs={};
@@ -621,6 +621,50 @@ body.tab-enc #view .w tbody tr{--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--tx:#2
 .cc-brand{display:inline-flex;align-items:center;gap:9px}
 .cc-brand img{border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .brand .cc-logo{border-radius:9px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* ===================== v5 ===================== */
+/* foto da arte: preenche o quadro (zoom) */
+.cd-thumb{position:relative}
+.cd-thumb img{height:220px!important;object-fit:cover!important;background:#eee!important}
+.cd-thumb::after{content:"Toque para ampliar";position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font:700 11px Manrope,system-ui,sans-serif;padding:4px 8px;border-radius:99px}
+.cd-artb{margin-top:8px!important}
+/* status em 3 blocos */
+body.tab-enc #view .w tbody td.cd-st{display:block!important;padding:12px 0 6px!important;margin-top:6px;border-top:1px dashed #ddd6c7!important;text-align:left!important}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.st small{font:700 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#4d473e;text-align:center}
+.st .pill{width:100%;min-width:0!important;padding:9px 4px!important;font-size:13.5px!important;font-weight:800!important;text-align:center;border-radius:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-sin{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;color:#7c2d12;font:600 13px Manrope,system-ui,sans-serif}
+.st-x{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cd-chip{display:inline-flex!important;align-items:center;justify-content:center;flex:1 1 auto;min-width:0!important;padding:7px 10px!important;border-radius:99px!important;border:1px dashed #cfc7b6!important;background:transparent!important;color:#4d473e!important;font:700 12.5px Manrope,system-ui,sans-serif!important;text-decoration:none;cursor:pointer;white-space:nowrap}
+.cd-chip.wa{border:1px solid #86efac!important;color:#166534!important;background:#f0fdf4!important}
+.cd-chip:hover{border-style:solid!important;border-color:#c2410c!important;color:#c2410c!important}
+/* rodape: enviar/imprimir a esquerda, editar/excluir a direita, sempre numa linha */
+body.tab-enc #view .w tbody td[data-l=""]:last-child{flex-wrap:nowrap!important;gap:6px!important}
+body.tab-enc #view .w tbody td[data-l=""]:last-child .x{flex:0 0 auto;width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%!important;padding:0!important}
+body.tab-enc #view .w tbody td[data-l=""]:last-child .x:hover{background:#f1ece2!important}
+/* PC: comandas mais largas e da mesma altura por linha */
+@media(min-width:701px){
+  body.tab-enc #view .w tbody{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;align-items:stretch!important;gap:34px 22px!important}
+  body.tab-enc #view .w tbody tr{height:100%;box-sizing:border-box}
+  body.tab-enc #view .w tbody td[data-l=""]:last-child{margin-top:auto!important}
+  .cd-thumb img{height:200px!important}
+}
+/* escolha do WhatsApp */
+.wa-ch{display:grid;gap:10px;margin-top:6px}
+.wa-o{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid #bbf7d0;background:#f0fdf4;color:#14532d;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.wa-o:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.wa-o.biz{border-color:#99f6e4;background:#f0fdfa;color:#134e4a}
+.wa-o span{display:flex;flex-direction:column;gap:2px}.wa-o b{font-size:16px}.wa-o small{font-size:12.5px;opacity:.8}
+.wa-o svg{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:#25d366;color:#fff}
+.wa-o.biz svg{background:#128c7e}
+/* aviso de app novo */
+#ccapk{position:fixed;left:10px;right:10px;top:calc(68px + env(safe-area-inset-top,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;background:#16222a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:cc-fadeUp .4s var(--ease) both}
+#ccapk div{flex:1;display:flex;flex-direction:column;gap:2px}#ccapk small{opacity:.75;font-size:12px}
+#ccapk .b{background:#c2410c;color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:99px}
+#ccapk button{background:transparent;color:#cbd5e1;border:0;font-size:13px;padding:6px}
+.cd-thumb:not(:has(img))::after{display:none}
+.cd-thumb:not(:has(img)){height:auto!important;padding:14px!important}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1385,6 +1429,42 @@ function ccThemeNext(){const o=["auto","claro","escuro"],m=lsGet("cc-theme")||"a
 
 // ---------- liga tudo apos cada desenho da tela ----------
 function ccAfter(){try{ccExtras()}catch(e){console.error(e)}if(tab=="Resumo")ccChartBind();if(tab=="Backup")ccBkList()}
+
+// ===================== v5: status organizado, escolha do WhatsApp, aviso de app novo =====================
+const CC_APK_V=3,CC_APK_URL="https://github.com/1higorferreirasantos2800-bit/controle-completo/raw/main/app/ControleCompleto.apk";
+const ccAppV=(()=>{const m=/CCApp\/(\d+)/.exec(navigator.userAgent);return m?+m[1]:(ccIsWV?1:0)})();
+// status da comanda em 3 blocos iguais + linha de acoes secundarias
+function ccStatus(tr,i,x){if(tr.querySelector(".cd-st"))return;
+ const tf=tr.querySelector('td[data-l="Produção"]'),tp=tr.querySelector('td[data-l="Pagamento"]'),te=tr.querySelector('td[data-l="Entrega"]');if(!tf||!tp||!te)return;
+ const pf=tf.querySelector(".pill"),pp=tp.querySelector(".pill:not(.cd-sin)"),pe=te.querySelector(".ent>.pill,.pill");
+ const av=te.querySelector(".av a.pill"),nb=te.querySelector(".av .x"),sin=tp.querySelector(".cd-sin");
+ const td=document.createElement("td");td.className="cd-st";td.setAttribute("data-l","");
+ const tile=(l,b)=>{const d=document.createElement("div");d.className="st";d.innerHTML=`<small>${l}</small>`;if(b)d.appendChild(b);return d};
+ const g=document.createElement("div");g.className="st3";g.append(tile("Produção",pf),tile("Pagamento",pp),tile("Entrega",pe));td.appendChild(g);
+ const pg=paidAmt(x);if(!x.p&&pg>0.005){const s=document.createElement("div");s.className="st-sin";s.innerHTML=`<span>Sinal pago <b>${R(pg)}</b></span><span>falta <b>${R(ccFalta(x))}</b></span>`;if(pp)pp.textContent="Sinal pago";td.appendChild(s)}
+ const ex=document.createElement("div");ex.className="st-x";
+ if(sin){sin.className="cd-chip";sin.textContent="+ Registrar sinal";ex.appendChild(sin)}
+ if(av){av.className="cd-chip wa";av.textContent="Avisar que está pronto";ex.appendChild(av)}
+ if(nb){nb.className="cd-chip";nb.textContent=(S.tel&&S.tel[x.c.trim()])?"Trocar celular":"+ Celular do cliente";ex.appendChild(nb)}
+ if(ex.children.length)td.appendChild(ex);
+ tf.before(td);[tf,tp,te,tr.querySelector("td.cd-sinal")].forEach(e=>e&&e.remove())}
+const _ccExtras0=ccExtras;
+ccExtras=function(){_ccExtras0();document.querySelectorAll("body.tab-enc #view .w tbody tr").forEach(tr=>{const i=ccIdx(tr),x=S.enc[i];if(x)ccStatus(tr,i,x)})};
+
+// escolher WhatsApp normal ou Business (celular) / Web ou app (PC)
+function ccWaParts(href){try{const u=new URL(href);const ph=(u.pathname.replace(/\D/g,"")||u.searchParams.get("phone")||"").replace(/\D/g,"");return{ph,tx:u.searchParams.get("text")||""}}catch(e){return null}}
+function ccWaChoose(href){const p=ccWaParts(href);if(!p)return false;const q=(p.ph?"phone="+p.ph+"&":"")+"text="+encodeURIComponent(p.tx);
+ const ico='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+ let a,b,na,nb2;
+ if(ccIsWV){if(ccAppV>=3){a=`intent://send/?${q}#Intent;scheme=whatsapp;package=com.whatsapp;end`;b=`intent://send/?${q}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`}else{a="https://wa.me/"+p.ph+"?text="+encodeURIComponent(p.tx);b="whatsapp://send?"+q}na="WhatsApp";nb2="WhatsApp Business"}
+ else{a="https://web.whatsapp.com/send?"+q;b="whatsapp://send?"+q;na="WhatsApp Web";nb2="App do WhatsApp no PC"}
+ box("Enviar por qual WhatsApp?",`<div class="wa-ch"><a class="wa-o" href="${a}" target="_blank" rel="noopener" onclick="setTimeout(()=>{const m=document.getElementById('boxm');m&&m.remove()},300)">${ico}<span><b>${na}</b><small>${ccIsWV?"o verde comum":"abre no navegador (Business ou normal, o que estiver conectado)"}</small></span></a><a class="wa-o biz" href="${b}" target="_blank" rel="noopener" onclick="setTimeout(()=>{const m=document.getElementById('boxm');m&&m.remove()},300)">${ico}<span><b>${nb2}</b><small>${ccIsWV?"o da empresa":"abre o programa do WhatsApp instalado"}</small></span></a></div>${ccIsWV&&ccAppV<3?'<p class="note">Para o botão do Business funcionar sempre, atualize o app do celular (aviso no topo).</p>':""}`);return true}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(!a||a.closest("#boxm .wa-ch"))return;if(ccWaChoose(a.href)){e.preventDefault();e.stopPropagation()}},true);
+
+// aviso de versao nova do app do celular
+function ccApkBanner(){if(!ccIsWV||ccAppV>=CC_APK_V||document.getElementById("ccapk"))return;if(lsGet("cc-apk-later")==today())return;
+ document.body.insertAdjacentHTML("beforeend",`<div id="ccapk"><div><b>Nova versão do app</b><small>Melhorias no celular (WhatsApp Business no Enviar). Leva 10 segundos.</small></div><a class="b" href="${CC_APK_URL}">Atualizar</a><button onclick="lsSet('cc-apk-later',today());this.parentNode.remove()">Depois</button></div>`)}
+setTimeout(ccApkBanner,2500);
 
 draw();
 sbStart();
