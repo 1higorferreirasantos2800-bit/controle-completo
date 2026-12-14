@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.0011";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2030";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -298,7 +298,7 @@ const lval=()=>({email:document.getElementById("lem").value.trim(),password:docu
 async function sbLogin(){const c=lval();if(!c.email||!c.password)return lmsg("Digite o e-mail e a senha.");lmsg("Entrando…",1);
  const{data,error}=await SB.auth.signInWithPassword(c);if(error)return lmsg(/confirm/i.test(error.message)?"Confirme o seu e-mail antes de entrar (veja a caixa de entrada).":"E-mail ou senha incorretos.");SB_USER=data.user;afterLogin()}
 async function sbSignup(){const c=lval();if(!c.email||c.password.length<6)return lmsg("Digite o e-mail e uma senha com pelo menos 6 caracteres.");lmsg("Criando conta…",1);
- const{data,error}=await SB.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return lmsg("Não consegui criar a conta: "+error.message);
+ const{data,error}=await SB.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return lmsg(/database error|CADASTRO_FECHADO|saving new user/i.test(error.message)?"Cadastro fechado: este app é de uso exclusivo da Kodhack. Peça acesso ao Higor.":"Não consegui criar a conta: "+error.message);
  if(data.session){SB_USER=data.user;afterLogin()}else lmsg("Conta criada. Confirme pelo link que chegou no seu e-mail e depois clique em Entrar.",1)}
 async function sbLogout(){if(!confirm("Sair da conta neste aparelho? Os dados continuam salvos na nuvem."))return;await SB.auth.signOut();["controle-v2","controle-v2-cloud","controle-v2-dirty"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
 function acct(){document.body.classList.toggle("cloud",!!SB_USER);const e=document.getElementById("acct");if(!e)return;e.innerHTML=SB_USER?'<b title="Conta">'+String(SB_USER.email||"").replace(/</g,"&lt;")+'</b>'+(DONO&&SB_USER&&DONO!==SB_USER.id?'<span class="nv">Usando os dados da Kodhack</span>':'')+'<button onclick="sbLogout()">Sair</button><button id="instb" onclick="instApp()">Instalar app</button><span class="nv">Versão '+APPV+'</span>':"";if(window._instEv){const b=document.getElementById("instb");if(b)b.style.display="inline-block"}}
