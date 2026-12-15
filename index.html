@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2121";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2127";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -1346,7 +1346,7 @@ function ccTxt(i){const x=S.enc[i],pg=paidAmt(x);const L=["*COMANDA Nº "+ccNo(i
  if(x.dt)L.push("Pedido em: "+fdd(x.dt));L.push("Produto: "+x.q+"x "+x.pr.trim());if(x.ds)L.push("Obs.: "+x.ds);
  L.push("Valor: "+x.q+" × "+R(+x.u||0),"*Total: "+R(ccTot(x))+"*");
  if(x.p)L.push("Pagamento: pago");else if(pg>0)L.push("Sinal pago: "+R(pg)+" | Falta: "+R(ccFalta(x)));L.push("Após a confirmação, não é possível alterar a arte do pedido.");
- if(x.pz)L.push("Prazo de entrega: "+fdd(x.pz));L.push("","Por favor, confira os dados e me confirme.");return L.join("\n")}
+ if(x.pz)L.push("Prazo de entrega: "+fdd(x.pz));L.push("","Confira os dados.");return L.join("\n")}
 
 // ---------- 5) imprimir comanda(s) ----------
 function ccTicketHTML(i){const x=S.enc[i],pg=paidAmt(x),E2=s=>E(String(s??""));
@@ -1508,8 +1508,8 @@ async function ccImgBlob(i){
  if(logo){g.drawImage(logo,W/2-70,y,140,140);y+=176}
  C(ccLoja().toUpperCase(),"800 44px "+SANS,"#1d1b18",y);y+=56;
  C("COMANDA  Nº "+ccNo(i),"700 32px "+MONO,"#6b6458",y);y+=40;dash();
- g.font="800 54px "+SANS;for(const l of ccWrap(g,x.c.trim(),IW)){C(l,"800 54px "+SANS,"#1d1b18",y);y+=64}
- if(x.dt){C("Pedido em "+fdd(x.dt),"600 30px "+MONO,"#6b6458",y);y+=24}y+=26;dash();
+ y+=44;g.font="800 54px "+SANS;for(const l of ccWrap(g,x.c.trim(),IW)){C(l,"800 54px "+SANS,"#1d1b18",y);y+=64}
+ if(x.dt){C("Pedido em "+fdd(x.dt),"600 30px "+MONO,"#6b6458",y);y+=50}dash();
  g.textAlign="left";g.font="700 28px "+MONO;g.fillStyle="#6b6458";g.fillText("PRODUTO",P,y);y+=50;
  g.font="800 44px "+MONO;g.fillStyle="#1d1b18";for(const l of ccWrap(g,x.pr.trim(),IW)){g.textAlign="left";g.fillText(l,P,y);y+=54}
  if(x.ds){g.font="600 32px "+SANS;g.fillStyle="#4d473e";for(const l of ccWrap(g,"Obs.: "+x.ds,IW)){g.fillText(l,P,y);y+=42}}
@@ -1523,7 +1523,7 @@ async function ccImgBlob(i){
  const pg=paidAmt(x);let st,bg,fg;
  if(x.p){st="PAGO";bg="#dcfce7";fg="#166534"}else if(pg>0.005){st="Sinal pago "+R(pg)+"  ·  Falta "+R(ccFalta(x));bg="#fff1e6";fg="#9a3412"}else st="";
  if(st){g.fillStyle=bg;g.beginPath();g.roundRect(P,y,IW,84,42);g.fill();C(st,"800 34px "+SANS,fg,y+54);y+=130}else y+=30;dash();
- C("Confira os dados e me confirme, por favor.","600 32px "+SANS,"#4d473e",y);y+=58;
+ C("Confira os dados.","600 32px "+SANS,"#4d473e",y);y+=58;
  g.fillStyle="#fff1e6";g.beginPath();g.roundRect(P,y-8,IW,112,24);g.fill();C("Após a confirmação, não é possível","800 32px "+SANS,"#9a3412",y+40);C("alterar a arte do pedido.","800 32px "+SANS,"#9a3412",y+84);y+=150;
  C("Obrigado pela preferência!","800 34px "+SANS,"#1d1b18",y);y+=60;
  // recorta e coloca serrilhado de papel
@@ -1541,7 +1541,7 @@ async function ccEnviarImg(i){
  const x=S.enc[i];if(!x)return;toast("Montando a imagem da comanda...");
  let b;try{b=await ccImgBlob(i)}catch(e){toast("Não consegui montar a imagem.");return}
  if(CC_IMG)URL.revokeObjectURL(CC_IMG.url);CC_IMG={b,i,url:URL.createObjectURL(b),file:new File([b],"comanda-"+ccNo(i)+".png",{type:"image/png"})};
- const ph=(ccWaParts(wl(x.c,""))||{}).ph||"",cap="Comanda Nº "+ccNo(i)+" - "+x.c.trim().split(/\s+/)[0]+", confira e me confirme, por favor.";CC_IMG.ph=ph;CC_IMG.cap=cap;
+ const ph=(ccWaParts(wl(x.c,""))||{}).ph||"",cap="Comanda Nº "+ccNo(i)+" - "+x.c.trim().split(/\s+/)[0]+", confira os dados.";CC_IMG.ph=ph;CC_IMG.cap=cap;
  const ico='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>';
  const op=(cls,fn,t,s)=>`<button class="wa-o ${cls}" onclick="${fn}">${ico}<span><b>${t}</b><small>${s}</small></span></button>`;
  let h=`<img class="cc-prev" src="${CC_IMG.url}" alt="Comanda"><div class="wa-ch">`;
