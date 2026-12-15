@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2030";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2121";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -1345,7 +1345,7 @@ function ccSinal(i){const x=S.enc[i];if(!x)return;const f=ccFalta(x);
 function ccTxt(i){const x=S.enc[i],pg=paidAmt(x);const L=["*COMANDA Nº "+ccNo(i)+"* — "+ccLoja(),"","Cliente: "+x.c.trim()];
  if(x.dt)L.push("Pedido em: "+fdd(x.dt));L.push("Produto: "+x.q+"x "+x.pr.trim());if(x.ds)L.push("Obs.: "+x.ds);
  L.push("Valor: "+x.q+" × "+R(+x.u||0),"*Total: "+R(ccTot(x))+"*");
- if(x.p)L.push("Pagamento: pago");else if(pg>0)L.push("Sinal pago: "+R(pg)+" | Falta: "+R(ccFalta(x)));else L.push("Pagamento: a combinar");
+ if(x.p)L.push("Pagamento: pago");else if(pg>0)L.push("Sinal pago: "+R(pg)+" | Falta: "+R(ccFalta(x)));L.push("Após a confirmação, não é possível alterar a arte do pedido.");
  if(x.pz)L.push("Prazo de entrega: "+fdd(x.pz));L.push("","Por favor, confira os dados e me confirme.");return L.join("\n")}
 
 // ---------- 5) imprimir comanda(s) ----------
@@ -1521,9 +1521,10 @@ async function ccImgBlob(i){
  row("QTD",x.q+" × "+R(+x.u||0));if(x.pz)row("PRAZO",fdd(x.pz));y-=10;dash();
  g.textAlign="left";g.font="800 40px "+MONO;g.fillStyle="#1d1b18";g.fillText("TOTAL",P,y+8);g.textAlign="right";g.font="800 62px "+MONO;g.fillText(R(ccTot(x)),W-P,y+12);y+=76;
  const pg=paidAmt(x);let st,bg,fg;
- if(x.p){st="PAGO";bg="#dcfce7";fg="#166534"}else if(pg>0.005){st="Sinal pago "+R(pg)+"  ·  Falta "+R(ccFalta(x));bg="#fff1e6";fg="#9a3412"}else{st="Pagamento a combinar";bg="#f1ece2";fg="#4d473e"}
- g.fillStyle=bg;g.beginPath();g.roundRect(P,y,IW,84,42);g.fill();C(st,"800 34px "+SANS,fg,y+54);y+=130;dash();
- C("Confira os dados e me confirme, por favor.","600 32px "+SANS,"#4d473e",y);y+=48;
+ if(x.p){st="PAGO";bg="#dcfce7";fg="#166534"}else if(pg>0.005){st="Sinal pago "+R(pg)+"  ·  Falta "+R(ccFalta(x));bg="#fff1e6";fg="#9a3412"}else st="";
+ if(st){g.fillStyle=bg;g.beginPath();g.roundRect(P,y,IW,84,42);g.fill();C(st,"800 34px "+SANS,fg,y+54);y+=130}else y+=30;dash();
+ C("Confira os dados e me confirme, por favor.","600 32px "+SANS,"#4d473e",y);y+=58;
+ g.fillStyle="#fff1e6";g.beginPath();g.roundRect(P,y-8,IW,112,24);g.fill();C("Após a confirmação, não é possível","800 32px "+SANS,"#9a3412",y+40);C("alterar a arte do pedido.","800 32px "+SANS,"#9a3412",y+84);y+=150;
  C("Obrigado pela preferência!","800 34px "+SANS,"#1d1b18",y);y+=60;
  // recorta e coloca serrilhado de papel
  const H=y+30,o=document.createElement("canvas");o.width=W+60;o.height=H+90;const q=o.getContext("2d");
@@ -1554,10 +1555,12 @@ async function ccEnviarImg(i){
 async function ccMandaImg(m){const I=CC_IMG;if(!I)return;const close=()=>{const e=document.getElementById("boxm");e&&e.remove()};
  if(m==="com.whatsapp"||m==="com.whatsapp.w4b"){CCNative.shareImage(await ccB64(I.b),m,I.ph,I.cap);close();return}
  if(m==="share"){try{await navigator.share({files:[I.file],text:I.cap});close()}catch(e){}return}
- let ok=false;try{await navigator.clipboard.write([new ClipboardItem({"image/png":I.b})]);ok=true}catch(e){}
- const q=(I.ph?"phone="+I.ph+"&":"")+"text=";
- window.open(m==="web"?"https://web.whatsapp.com/send?"+q:"whatsapp://send?"+q,"_blank");close();
- toast(ok?"Imagem copiada. Na conversa do cliente, aperte Ctrl+V e depois Enter.":"Use Baixar imagem e arraste para a conversa.")}
+ const q=(I.ph?"phone="+I.ph+"&":"")+"text=",url=m==="web"?"https://web.whatsapp.com/send?"+q:"whatsapp://send?"+q;
+ let ok=false;
+ if(typeof CCPC!=="undefined"){try{ok=await CCPC.copyImage(await ccB64(I.b))}catch(e){}try{await CCPC.open(url)}catch(e){}close()}
+ else{try{await Promise.race([navigator.clipboard.write([new ClipboardItem({"image/png":I.b})]),new Promise((_,j)=>setTimeout(()=>j(0),2500))]);ok=true}catch(e){}
+  if(m==="web")window.open(url,"_blank");else location.href=url;close()}
+ toast(ok?"Imagem copiada. Na conversa do cliente, aperte Ctrl+V e depois Enter.":"WhatsApp aberto. Não consegui copiar a imagem sozinho: tente de novo.")}
 
 // ===================== v7: Pedidos, Cobranca, Produzir e Clientes no mesmo papel das comandas =====================
 const CC_PAP={"Pedidos":"Pedido","Cobrança":"Cobrança","Produzir":"Ordem de produção","Clientes":"Cliente"};
