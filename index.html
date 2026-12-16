@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2140";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2154";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -705,7 +705,7 @@ body.tab-pap #view .w tbody td[data-l="Devendo"].r,body.tab-pap #view .w tbody t
 .cd-up.mini{padding:4px 10px;border-width:1.5px;font-size:12.5px;border-radius:99px}
 .cd-up.mini svg{width:14px;height:14px}
 .cd-artb{flex-wrap:wrap;align-items:center}
-.cd-arts .cd-thumb img{object-fit:contain!important;background:#fff!important}
+.cd-arts .cd-thumb img{object-fit:cover!important;background:#fff!important}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1547,7 +1547,7 @@ async function ccImgBlob(i){
  g.font="800 44px "+MONO;g.fillStyle="#1d1b18";for(const l of ccWrap(g,x.pr.trim(),IW)){g.textAlign="left";g.fillText(l,P,y);y+=54}
  if(x.ds){g.font="600 32px "+SANS;g.fillStyle="#4d473e";for(const l of ccWrap(g,"Obs.: "+x.ds,IW)){g.fillText(l,P,y);y+=42}}
  y+=10;
- const fit=(im,X,Y,w,h)=>{const k=Math.min(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.save();g.beginPath();g.roundRect(X,Y,w,h,18);g.clip();g.fillStyle="#f4efe4";g.fillRect(X,Y,w,h);g.imageSmoothingQuality="high";g.drawImage(im,X+(w-dw)/2,Y+(h-dh)/2,dw,dh);g.restore();g.strokeStyle="#e3dccd";g.lineWidth=3;g.beginPath();g.roundRect(X,Y,w,h,18);g.stroke()};
+ const fit=(im,X,Y,w,h)=>{const k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.save();g.beginPath();g.roundRect(X,Y,w,h,18);g.clip();g.fillStyle="#f4efe4";g.fillRect(X,Y,w,h);g.imageSmoothingQuality="high";g.drawImage(im,X+(w-dw)/2,Y+(h-dh)/2,dw,dh);g.restore();g.strokeStyle="#e3dccd";g.lineWidth=3;g.beginPath();g.roundRect(X,Y,w,h,18);g.stroke()};
  if(arts.length===1){const a=arts[0],h=Math.min(900,Math.round(IW*a.height/a.width));fit(a,P,y,IW,h);y+=h+56}
  else if(arts.length>1){const gap=24,cw=(IW-gap)/2,ch=Math.round(cw*.9);arts.forEach((a,k)=>{const col=k%2,row=Math.floor(k/2);const w=(arts.length===3&&k===2)?IW:cw;fit(a,P+col*(cw+gap),y+row*(ch+gap),w,ch)});y+=Math.ceil(arts.length/2)*(ch+gap)+32}
  else y+=30;
