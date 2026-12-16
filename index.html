@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2154";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2207";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -706,6 +706,27 @@ body.tab-pap #view .w tbody td[data-l="Devendo"].r,body.tab-pap #view .w tbody t
 .cd-up.mini svg{width:14px;height:14px}
 .cd-artb{flex-wrap:wrap;align-items:center}
 .cd-arts .cd-thumb img{object-fit:cover!important;background:#fff!important}
+
+/* v10: Moldes – Bolinha de Natal */
+.bol-op{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 14px}
+.bol-op label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}
+.bol-op label input[type=text]{width:90px}
+.bol-op label.ck{flex-direction:row;align-items:center;gap:6px;font-weight:600}
+.bol-drop{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed #cfc7b6;border-radius:14px;padding:22px;cursor:pointer;color:#6b6458;text-align:center;transition:border-color .2s,background .2s}
+.bol-drop:hover,.bol-drop.on{border-color:#c2410c;background:rgba(194,65,12,.06);color:#c2410c}
+.bol-drop input{display:none}
+.bol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}
+.bol-it{border:1px solid #e2dccd;border-radius:14px;padding:12px;background:#fff}
+.bol-cv{display:block;width:100%;aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+.bol-cv:active{cursor:grabbing}
+.bol-ct{display:flex;gap:10px;align-items:center;margin-top:10px}
+.bol-ct label{display:flex;flex-direction:column;font-size:12px;font-weight:700;gap:2px}
+.bol-ct label:first-child{flex:1}
+.bol-ct input[type=number]{width:62px}
+.bol-bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bol-bt .pill{font-size:12px!important;padding:4px 10px!important;min-width:0!important}
+.bol-ac{gap:8px;flex-wrap:wrap}
+.bol-drop svg{width:26px!important;height:26px!important;flex:none}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1634,6 +1655,66 @@ function ccPapel(){const on=!!CC_PAP[tab];document.body.classList.toggle("tab-pa
    if(tab=="Clientes"){c.setAttribute("data-d","Toque para ver a ficha");const dv=tr.querySelector('td[data-l="Devendo"]');if(dv&&/^\s*[-–]\s*$/.test(dv.textContent))dv.innerHTML='<span class="cc-ok">Em dia</span>'}
   })})}
 const _ccAfterPap=ccAfter;ccAfter=function(){try{ccPapel()}catch(e){console.error(e)}_ccAfterPap()};
+
+// ---------- Moldes: Bolinha de Natal (círculo, padrão 6,5 cm) – joga a imagem, ajusta, imprime ----------
+IC.Moldes='<circle cx="12" cy="13" r="7"/><path d="M10 6h4M12 3v3"/>';
+IC["Bolinha de Natal"]='<circle cx="12" cy="13" r="7"/><path d="M10 6h4M12 3v3M6 12c3 2 9 2 12 0"/>';
+PHS["Bolinha de Natal"]="Molde redondo: jogue as imagens, ajuste e mande imprimir";
+(function(){if(!NAV.find(n=>n[0]=="Moldes")){const k=NAV.findIndex(n=>n[0]=="Sites");NAV.splice(k<0?NAV.length:k,0,["Moldes","Moldes",["Bolinha de Natal"]])}})();
+const BOL={its:[],d:6.5,esp:true,corte:true,gap:2};
+function bolLayout(){const d=BOL.d*10,g=BOL.gap,W=210,H=297,m=4;const cols=Math.max(1,Math.floor((W-2*m+g)/(d+g))),rows=Math.max(1,Math.floor((H-2*m+g)/(d+g)));
+ const ox=(W-(cols*d+(cols-1)*g))/2,oy=(H-(rows*d+(rows-1)*g))/2;return{d,g,cols,rows,ox,oy,per:cols*rows}}
+function bolDraw(it,px,forPrint){const c=document.createElement("canvas");c.width=c.height=px;const g=c.getContext("2d");
+ g.fillStyle="#fff";g.fillRect(0,0,px,px);g.save();g.beginPath();g.arc(px/2,px/2,px/2,0,7);g.clip();
+ if(forPrint&&BOL.esp){g.translate(px,0);g.scale(-1,1)}
+ const im=it.im,k=Math.max(px/im.width,px/im.height)*it.z,w=im.width*k,h=im.height*k;g.imageSmoothingQuality="high";
+ g.drawImage(im,(px-w)/2+it.x*px,(px-h)/2+it.y*px,w,h);g.restore();
+ if(!forPrint||BOL.corte){g.strokeStyle=forPrint?"#9a9a9a":"rgba(0,0,0,.35)";g.lineWidth=Math.max(1,px/500);g.beginPath();g.arc(px/2,px/2,px/2-g.lineWidth/2,0,7);g.stroke()}
+ return c}
+function bolAdd(inp){const fs=[...(inp.files||[])].filter(f=>/^image\//.test(f.type));inp.value="";if(!fs.length)return;let n=0;
+ const novos=new Array(fs.length);fs.forEach((f,k)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{novos[k]={im,u,nome:f.name,z:1,x:0,y:0,q:1};if(++n==fs.length){BOL.its.push(...novos.filter(Boolean));draw()}};im.onerror=()=>{toast("Não consegui abrir "+f.name);if(++n==fs.length){BOL.its.push(...novos.filter(Boolean));draw()}};im.src=u})}
+function bolPrev(){document.querySelectorAll(".bol-cv").forEach(cv=>{const it=BOL.its[+cv.dataset.i];if(!it)return;const c=bolDraw(it,cv.width,false);cv.getContext("2d").drawImage(c,0,0)})}
+function bolSet(i,k,v){const it=BOL.its[i];if(!it)return;it[k]=k=="q"?Math.max(1,Math.min(99,parseInt(v)||1)):+v;if(k=="q"){bolResumo();return}bolPrev()}
+function bolDel(i){const it=BOL.its[i];if(it)URL.revokeObjectURL(it.u);BOL.its.splice(i,1);draw()}
+function bolDup(i){const it=BOL.its[i];if(it){BOL.its.splice(i+1,0,{...it});draw()}}
+function bolReset(i){const it=BOL.its[i];if(it){it.z=1;it.x=0;it.y=0;draw()}}
+function bolOpt(k,v){BOL[k]=k=="d"?Math.max(2,Math.min(20,parseFloat(String(v).replace(",","."))||6.5)):v;bolResumo();if(k=="d")draw()}
+function bolLista(){const L=[];BOL.its.forEach(it=>{for(let j=0;j<it.q;j++)L.push(it)});return L}
+function bolResumo(){const e=document.getElementById("bolres");if(!e)return;const L=bolLista(),ly=bolLayout(),pg=Math.ceil(L.length/ly.per)||0;
+ e.innerHTML=L.length?`<b>${L.length}</b> bolinha${L.length>1?"s":""} de ${String(BOL.d).replace(".",",")} cm · ${ly.per} por folha A4 · <b>${pg}</b> folha${pg>1?"s":""}`:"Nenhuma imagem ainda."}
+function bolDrag(cv){let s=null;const i=+cv.dataset.i;
+ cv.onpointerdown=e=>{s={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!s)return;const it=BOL.its[i],r=cv.getBoundingClientRect();it.x+=(e.clientX-s.x)/r.width;it.y+=(e.clientY-s.y)/r.height;s={x:e.clientX,y:e.clientY};bolPrev()};
+ cv.onpointerup=cv.onpointercancel=()=>{s=null};
+ cv.onwheel=e=>{e.preventDefault();const it=BOL.its[i];it.z=Math.max(.3,Math.min(5,it.z*(e.deltaY<0?1.06:1/1.06)));const r=document.querySelector(`.bol-z[data-i="${i}"]`);if(r)r.value=it.z;bolPrev()}}
+function bolPaginas(px){const L=bolLista(),ly=bolLayout(),P=[];const mm=px/210;
+ for(let p=0;p*ly.per<L.length;p++){const c=document.createElement("canvas");c.width=px;c.height=Math.round(297*mm);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+  L.slice(p*ly.per,(p+1)*ly.per).forEach((it,k)=>{const col=k%ly.cols,row=Math.floor(k/ly.cols),X=(ly.ox+col*(ly.d+ly.g))*mm,Y=(ly.oy+row*(ly.d+ly.g))*mm,D=Math.round(ly.d*mm);g.drawImage(bolDraw(it,D,true),X,Y,D,D)});P.push(c)}
+ return P}
+async function bolImprimir(){if(!bolLista().length)return toast("Coloque pelo menos uma imagem.");toast("Preparando a impressão em alta qualidade…");
+ await new Promise(r=>setTimeout(r,50));const P=bolPaginas(2480);
+ const urls=await Promise.all(P.map(c=>new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),"image/png"))));
+ const fr=document.createElement("iframe");fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(fr);
+ const d=fr.contentDocument;d.open();d.write(`<!doctype html><html><head><title>Bolinhas de Natal</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>${urls.map(u=>`<img src="${u}">`).join("")}</body></html>`);d.close();
+ await Promise.all([...d.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r})));
+ setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast("Não consegui abrir a impressão: use Baixar folhas.")}setTimeout(()=>{fr.remove();urls.forEach(URL.revokeObjectURL)},60000)},300)}
+async function bolBaixar(){if(!bolLista().length)return toast("Coloque pelo menos uma imagem.");toast("Gerando as folhas em 300 dpi…");await new Promise(r=>setTimeout(r,50));
+ const P=bolPaginas(2480);for(const [k,c] of P.entries()){const b=await new Promise(r=>c.toBlob(r,"image/png"));const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`bolinhas-natal-${String(BOL.d).replace(".",",")}cm-folha-${k+1}.png`;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,600))}}
+V["Bolinha de Natal"]=function(){const its=BOL.its;
+ return `<div class="ch bol"><h3>Bolinha de Natal</h3>
+ <div class="bol-op"><label>Diâmetro (cm)<input type="text" inputmode="decimal" value="${String(BOL.d).replace(".",",")}" onchange="bolOpt('d',this.value)"></label>
+ <label class="ck"><input type="checkbox" ${BOL.esp?"checked":""} onchange="bolOpt('esp',this.checked)"> Espelhar na impressão (sublimação)</label>
+ <label class="ck"><input type="checkbox" ${BOL.corte?"checked":""} onchange="bolOpt('corte',this.checked)"> Linha de corte</label></div>
+ <label class="bol-drop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span><b>Jogue as imagens aqui</b> ou toque para escolher (pode várias)</span><input type="file" accept="image/*" multiple onchange="bolAdd(this)"></label>
+ <div class="bol-grid">${its.map((it,i)=>`<div class="bol-it"><canvas class="bol-cv" data-i="${i}" width="420" height="420" title="Arraste para mover · roda do mouse para zoom"></canvas>
+  <div class="bol-ct"><label>Zoom<input class="bol-z" data-i="${i}" type="range" min="0.3" max="5" step="0.01" value="${it.z}" oninput="bolSet(${i},'z',this.value)"></label>
+  <label>Qtd.<input type="number" min="1" max="99" value="${it.q}" onchange="bolSet(${i},'q',this.value)"></label></div>
+  <div class="bol-bt"><button class="pill" onclick="bolReset(${i})">Centralizar</button><button class="pill" onclick="bolDup(${i})">Duplicar</button><button class="pill r" onclick="bolDel(${i})">Remover</button></div></div>`).join("")}</div>
+ <p class="note" id="bolres"></p>
+ <div class="bar bol-ac"><button class="pill g" onclick="bolImprimir()">Imprimir (escolher impressora)</button><button class="pill" onclick="bolBaixar()">Baixar folhas (PNG 300 dpi)</button>${its.length?`<button class="pill r" onclick="if(confirm('Limpar todas as imagens?')){BOL.its.forEach(t=>URL.revokeObjectURL(t.u));BOL.its=[];draw()}">Limpar tudo</button>`:""}</div>
+ <p class="note">Arraste a imagem dentro do círculo para posicionar e use o zoom (ou a roda do mouse). A impressão sai no tamanho real, em folha A4 e em alta qualidade. Na janela de impressão você escolhe a impressora; para sublimação, use o papel e a qualidade de sempre.</p></div>`};
+(function(){const _a=typeof ccAfter=="function"?ccAfter:null;window.ccAfter=function(){if(_a)_a();if(tab=="Bolinha de Natal"){bolPrev();bolResumo();document.querySelectorAll(".bol-cv").forEach(bolDrag);
+ const dz=document.querySelector(".bol-drop");if(dz&&!dz._d){dz._d=1;dz.ondragover=e=>{e.preventDefault();dz.classList.add("on")};dz.ondragleave=()=>dz.classList.remove("on");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("on");bolAdd({files:e.dataTransfer.files,value:""})}}}}})();
 
 draw();
 sbStart();
