@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-14.2140";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2140";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -694,6 +694,18 @@ body.tab-pap #view .w tbody td[data-l="Devendo"].r,body.tab-pap #view .w tbody t
 
 /* v8: celular na janela de envio */
 .cc-tel{display:block;margin:10px 0 4px}.cc-tel span{display:block;font-size:13px;margin-bottom:4px;opacity:.8}.cc-tel b{color:#c2410c}.cc-tel input{width:100%;box-sizing:border-box;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid #d6cfbf}
+
+/* v9: até 4 artes por comanda */
+.cd-arts{display:grid;gap:6px;grid-template-columns:1fr}
+.cd-arts.n2,.cd-arts.n3,.cd-arts.n4{grid-template-columns:1fr 1fr}
+.cd-arts.n3 .cd-thumb:first-child{grid-column:1/-1}
+.cd-arts.n2 .cd-thumb img,.cd-arts.n3 .cd-thumb img,.cd-arts.n4 .cd-thumb img{height:110px!important}
+.cd-arts.n3 .cd-thumb:first-child img{height:170px!important}
+.cd-arts .cd-thumb::after{content:none!important}
+.cd-up.mini{padding:4px 10px;border-width:1.5px;font-size:12.5px;border-radius:99px}
+.cd-up.mini svg{width:14px;height:14px}
+.cd-artb{flex-wrap:wrap;align-items:center}
+.cd-arts .cd-thumb img{object-fit:contain!important;background:#fff!important}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1329,15 +1341,32 @@ const ART={};
 async function ccArteUrl(p){if(ART[p])return ART[p];if(!SB||!SB.storage)throw new Error("sem conexão");const{data,error}=await SB.storage.from("artes").createSignedUrl(p,604800);if(error)throw error;return ART[p]=data.signedUrl}
 function ccLoadArts(){document.querySelectorAll("#view img[data-art]").forEach(async im=>{try{im.src=await ccArteUrl(im.dataset.art)}catch(e){im.replaceWith(Object.assign(document.createElement("span"),{className:"note",textContent:"Arte guardada (abra com internet para ver)"}))}})}
 function ccResize(f,max,qa){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("imagem inválida")),"image/jpeg",qa)};im.onerror=()=>rej(new Error("não consegui abrir essa imagem"));im.src=u})}
-async function ccArte(i,inp){const f=inp.files&&inp.files[0];inp.value="";const x=S.enc[i];if(!f||!x)return;
+const CC_ART_MAX=4;
+function ccArts(x){return Array.isArray(x.arts)?x.arts.filter(Boolean):(x.art?[x.art]:[])}
+function ccSetArts(x,l){l=l.slice(0,CC_ART_MAX);if(l.length){x.arts=l;x.art=l[0]}else{delete x.arts;delete x.art}}
+function ccExt(f){const t=(f.type||"").toLowerCase(),m={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/heic":"heic","image/heif":"heif","image/tiff":"tif","image/bmp":"bmp"};return m[t]||((f.name||"").split(".").pop()||"jpg").toLowerCase().slice(0,5)}
+async function ccArte(i,inp){const fs=[...(inp.files||[])];inp.value="";const x=S.enc[i];if(!fs.length||!x)return;
  if(!SB_USER||!SB||!SB.storage)return toast("Entre na sua conta e conecte à internet para guardar a arte.");
- toast("Enviando a arte…");
- try{const blob=await ccResize(f,1600,.86),path=(DONO||SB_USER.id)+"/"+(x.id||cid())+"-"+Date.now()+".jpg";
-  const{error}=await SB.storage.from("artes").upload(path,blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;
-  const old=x.art;x.art=path;sv();draw();toast("Arte guardada na comanda.");if(old)SB.storage.from("artes").remove([old]).catch(()=>{})}
- catch(e){toast("Não consegui enviar a arte: "+(e&&e.message||e))}}
-function ccArteDel(i){const x=S.enc[i];if(!x||!x.art)return;if(!ask("artdel"+i,"Remover a arte desta comanda?"))return;const p=x.art;delete x.art;sv();draw();if(SB&&SB.storage)SB.storage.from("artes").remove([p]).catch(()=>{})}
-function ccArteVer(p){ccArteUrl(p).then(u=>box("Arte da comanda",`<img src="${u}" alt="Arte" style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto"><div class="bar" style="margin-top:12px;justify-content:center"><a class="pill g" href="${u}" target="_blank" rel="noopener">Abrir em tamanho real</a></div>`)).catch(()=>toast("Sem internet para abrir a arte."))}
+ const l=ccArts(x),vagas=CC_ART_MAX-l.length;if(vagas<=0)return toast("Esta comanda já tem "+CC_ART_MAX+" artes. Remova uma para colocar outra.");
+ const vai=fs.slice(0,vagas);if(fs.length>vagas)toast("Só cabem mais "+vagas+" arte(s): vou guardar as primeiras.");
+ let ok=0;for(const [k,f] of vai.entries()){toast("Enviando arte "+(k+1)+" de "+vai.length+" na qualidade original…");
+  try{let blob=f,ext=ccExt(f),ct=f.type||"image/jpeg";
+   if(f.size>50*1024*1024){blob=await ccResize(f,8000,.95);ext="jpg";ct="image/jpeg"}
+   const path=(DONO||SB_USER.id)+"/"+(x.id||cid())+"-"+Date.now()+"-"+k+"."+ext;
+   const{error}=await SB.storage.from("artes").upload(path,blob,{contentType:ct,upsert:false,cacheControl:"31536000"});if(error)throw error;
+   l.push(path);ok++}catch(e){toast("Não consegui enviar "+(f.name||"a arte")+": "+(e&&e.message||e))}}
+ if(ok){ccSetArts(x,l);sv();draw();toast(ok>1?ok+" artes guardadas na comanda (qualidade original).":"Arte guardada na comanda (qualidade original).")}}
+function ccArteDel(i,p){const x=S.enc[i];if(!x)return;const l=ccArts(x);if(!p)p=l[0];if(!p||!l.includes(p))return;if(!ask("artdel"+i+p,"Remover esta arte da comanda? Toque de novo em Remover para confirmar."))return;
+ ccSetArts(x,l.filter(q=>q!==p));sv();draw();const e=document.getElementById("boxm");e&&e.remove();if(SB&&SB.storage)SB.storage.from("artes").remove([p]).catch(()=>{})}
+function ccArteNome(x,p){const ext=(p.split(".").pop()||"jpg");const n=ccArts(x).indexOf(p)+1;return ("arte-"+(x.c||"cliente").trim().replace(/[^\wÀ-ú -]+/g,"").replace(/\s+/g,"-")+(n>0?"-"+n:"")+"."+ext)}
+async function ccArteBaixar(i,p){const x=S.enc[i];if(!x)return;try{if(!SB||!SB.storage)throw 0;const nome=ccArteNome(x,p);
+ const{data,error}=await SB.storage.from("artes").createSignedUrl(p,3600,{download:nome});if(error)throw error;
+ if(typeof CCNative!=="undefined"&&CCNative.baixar){CCNative.baixar(data.signedUrl,nome);toast("Baixando "+nome+" (qualidade original). Fica na pasta Downloads.");return}
+ if(typeof CCNative!=="undefined"){location.href="intent://"+data.signedUrl.replace(/^https:\/\//,"")+"#Intent;scheme=https;action=android.intent.action.VIEW;end";toast("Baixando "+nome+" (qualidade original). Fica na pasta Downloads.");return}
+ const a=document.createElement("a");a.href=data.signedUrl;a.download=nome;document.body.appendChild(a);a.click();a.remove();toast("Baixando "+nome+" na qualidade original.")}
+ catch(e){toast("Sem internet para baixar a arte.")}}
+async function ccArtesBaixar(i){const x=S.enc[i];if(!x)return;for(const p of ccArts(x)){await ccArteBaixar(i,p);await new Promise(r=>setTimeout(r,700))}}
+function ccArteVer(p,i){const x=i!=null?S.enc[i]:null;ccArteUrl(p).then(u=>box("Arte da comanda",`<img src="${u}" alt="Arte" style="max-width:100%;max-height:68vh;border-radius:10px;display:block;margin:0 auto"><div class="bar" style="margin-top:12px;justify-content:center;gap:8px;flex-wrap:wrap">${x?`<button class="pill g" onclick="ccArteBaixar(${i},'${p}')">Baixar em alta qualidade</button>`:""}<a class="pill" href="${u}" target="_blank" rel="noopener">Abrir em tamanho real</a>${x?`<button class="pill r" onclick="ccArteDel(${i},'${p}')">Remover</button>`:""}</div>`)).catch(()=>toast("Sem internet para abrir a arte."))}
 
 // ---------- 3) sinal pago ----------
 function ccSinal(i){const x=S.enc[i];if(!x)return;const f=ccFalta(x);
@@ -1393,8 +1422,9 @@ function ccExtras(){if(!document.body.classList.contains("tab-enc"))return;const
   const pz=ccPrazo(x);if(pz){tr.classList.add("pz-"+pz.c);c.insertAdjacentHTML("afterbegin",`<span class="cd-pz">${pz.t}</span>`);tr.dataset.pz=pz.d}
   const after=tr.querySelector("td.cd-ds")||tr.querySelector('td[data-l="Produto"]');
   if(after){const td=document.createElement("td");td.className="cd-art";td.setAttribute("data-l","");
-   td.innerHTML=x.art?`<button class="cd-thumb" onclick="ccArteVer('${x.art}')" title="Ver arte"><img data-art="${E(x.art)}" alt="Arte da comanda"></button><div class="cd-artb"><label class="pill">Trocar<input type="file" accept="image/*" hidden onchange="ccArte(${i},this)"></label><button class="pill r" onclick="ccArteDel(${i})">Remover</button></div>`
-    :`<label class="cd-up"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Anexar arte ou foto<input type="file" accept="image/*" hidden onchange="ccArte(${i},this)"></label>`;
+   const al=ccArts(x),up=(t)=>`<label class="cd-up${al.length?" mini":""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>${t}<input type="file" accept="image/*" multiple hidden onchange="ccArte(${i},this)"></label>`;
+   td.innerHTML=al.length?`<div class="cd-arts n${al.length}">${al.map(p=>`<button class="cd-thumb" onclick="ccArteVer('${E(p)}',${i})" title="Ver, baixar ou remover"><img data-art="${E(p)}" loading="lazy" alt="Arte da comanda"></button>`).join("")}</div><div class="cd-artb">${al.length<CC_ART_MAX?up("+ Arte ("+al.length+"/"+CC_ART_MAX+")"):""}<button class="pill" onclick="ccArtesBaixar(${i})">Baixar${al.length>1?" todas":""}</button></div>`
+    :up("Anexar artes ou fotos (até "+CC_ART_MAX+")");
    after.after(td)}
   const pgT=tr.querySelector('td[data-l="Pagamento"]');
   if(pgT&&!x.p){pgT.insertAdjacentHTML("beforeend",`<button class="pill y cd-sin" onclick="ccSinal(${i})">+ Sinal</button>`);
@@ -1503,7 +1533,7 @@ async function ccImgBlob(i){
  const x=S.enc[i];if(!x)throw new Error("sem comanda");try{await document.fonts.ready}catch(e){}
  const W=1080,P=70,IW=W-2*P,MONO='"Courier New",Courier,monospace',SANS='Manrope,"Segoe UI",system-ui,sans-serif';
  const c=document.createElement("canvas");c.width=W;c.height=4200;const g=c.getContext("2d");
- const logo=await ccLoadImg("icon-512.png").catch(()=>null),art=x.art?await ccArteBitmap(x.art):null;
+ const logo=await ccLoadImg("icon-512.png").catch(()=>null),arts=(await Promise.all(ccArts(x).map(ccArteBitmap))).filter(Boolean);
  g.fillStyle="#fffdf6";g.fillRect(0,0,W,c.height);
  let y=56;const C=(t,f,col,yy)=>{g.font=f;g.fillStyle=col;g.textAlign="center";g.fillText(t,W/2,yy)};
  const dash=()=>{g.save();g.strokeStyle="#bdb4a3";g.lineWidth=3;g.setLineDash([14,10]);g.beginPath();g.moveTo(P,y);g.lineTo(W-P,y);g.stroke();g.restore();y+=46};
@@ -1517,9 +1547,9 @@ async function ccImgBlob(i){
  g.font="800 44px "+MONO;g.fillStyle="#1d1b18";for(const l of ccWrap(g,x.pr.trim(),IW)){g.textAlign="left";g.fillText(l,P,y);y+=54}
  if(x.ds){g.font="600 32px "+SANS;g.fillStyle="#4d473e";for(const l of ccWrap(g,"Obs.: "+x.ds,IW)){g.fillText(l,P,y);y+=42}}
  y+=10;
- if(art){const h=Math.min(760,Math.round(IW*art.height/art.width)),k=Math.max(IW/art.width,h/art.height),sw=IW/k,sh=h/k;
-  g.save();g.beginPath();g.roundRect(P,y,IW,h,22);g.clip();g.drawImage(art,(art.width-sw)/2,(art.height-sh)/2,sw,sh,P,y,IW,h);g.restore();
-  g.strokeStyle="#e3dccd";g.lineWidth=3;g.beginPath();g.roundRect(P,y,IW,h,22);g.stroke();y+=h+56}
+ const fit=(im,X,Y,w,h)=>{const k=Math.min(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.save();g.beginPath();g.roundRect(X,Y,w,h,18);g.clip();g.fillStyle="#f4efe4";g.fillRect(X,Y,w,h);g.imageSmoothingQuality="high";g.drawImage(im,X+(w-dw)/2,Y+(h-dh)/2,dw,dh);g.restore();g.strokeStyle="#e3dccd";g.lineWidth=3;g.beginPath();g.roundRect(X,Y,w,h,18);g.stroke()};
+ if(arts.length===1){const a=arts[0],h=Math.min(900,Math.round(IW*a.height/a.width));fit(a,P,y,IW,h);y+=h+56}
+ else if(arts.length>1){const gap=24,cw=(IW-gap)/2,ch=Math.round(cw*.9);arts.forEach((a,k)=>{const col=k%2,row=Math.floor(k/2);const w=(arts.length===3&&k===2)?IW:cw;fit(a,P+col*(cw+gap),y+row*(ch+gap),w,ch)});y+=Math.ceil(arts.length/2)*(ch+gap)+32}
  else y+=30;
  row("QTD",x.q+" × "+R(+x.u||0));if(x.pz)row("PRAZO",fdd(x.pz));y-=10;dash();
  g.textAlign="left";g.font="800 40px "+MONO;g.fillStyle="#1d1b18";g.fillText("TOTAL",P,y+8);g.textAlign="right";g.font="800 62px "+MONO;g.fillText(R(ccTot(x)),W-P,y+12);y+=76;
