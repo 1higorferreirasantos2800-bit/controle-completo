@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-15.2217";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-17.2045";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -1490,7 +1490,7 @@ function ccExtras(){if(!document.body.classList.contains("tab-enc"))return;const
   const pz=ccPrazo(x);if(pz){tr.classList.add("pz-"+pz.c);c.insertAdjacentHTML("afterbegin",`<span class="cd-pz">${pz.t}</span>`);tr.dataset.pz=pz.d}
   const after=tr.querySelector("td.cd-ds")||tr.querySelector('td[data-l="Produto"]');
   if(after){const td=document.createElement("td");td.className="cd-art";td.setAttribute("data-l","");
-   const al=ccArts(x),up=(t)=>`<label class="cd-up${al.length?" mini":""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>${t}<input type="file" accept="image/*" multiple hidden onchange="ccArte(${i},this)"></label>`;
+   const al=ccArts(x),up=(t)=>`<label class="cd-up${al.length?" mini":""}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>${t}<input type="file" accept="image/*" ${ccIsWV?"":"multiple"} hidden onchange="ccArte(${i},this)"></label>`;
    td.innerHTML=al.length?`<div class="cd-arts n${al.length}">${al.map(p=>`<button class="cd-thumb" onclick="ccArteVer('${E(p)}',${i})" title="Ver, baixar ou remover"><img data-art="${E(p)}" loading="lazy" alt="Arte da comanda"></button>`).join("")}</div><div class="cd-artb">${al.length<CC_ART_MAX?up("+ Arte ("+al.length+"/"+CC_ART_MAX+")"):""}<button class="pill" onclick="ccArtesBaixar(${i})">Baixar${al.length>1?" todas":""}</button></div>`
     :up("Anexar artes ou fotos (até "+CC_ART_MAX+")");
    after.after(td)}
@@ -1755,7 +1755,7 @@ let _bolT=0;function bolFolha(){clearTimeout(_bolT);_bolT=setTimeout(()=>{const 
 V["Bolinha de Natal"]=function(){const its=BOL.its,dd=String(BOL.d).replace(".",",");
  return `<div class="bol">
  <section class="bol-main">
-  <label class="bol-drop"><span class="bol-dropi">${BI.up}</span><span class="bol-dropt"><b>Jogue as imagens aqui</b><small>ou toque para escolher · pode várias de uma vez</small></span><input type="file" accept="image/*" multiple onchange="bolAdd(this)"></label>
+  <label class="bol-drop"><span class="bol-dropi">${BI.up}</span><span class="bol-dropt"><b>Jogue as imagens aqui</b><small>ou toque para escolher · pode várias de uma vez</small></span><input type="file" accept="image/*" ${ccIsWV?"":"multiple"} onchange="bolAdd(this)"></label>
   ${its.length?`<div class="bol-grid">${its.map((it,i)=>`<article class="bol-it">
    <div class="bol-cvw"><canvas class="bol-cv" data-i="${i}" width="420" height="420" title="Arraste para mover"></canvas><span class="bol-badge" data-i="${i}" ${it.q<2?"hidden":""}>×${it.q}</span></div>
    <div class="bol-nm" title="${E(it.nome)}">${E(it.nome)}</div>
