@@ -279,7 +279,7 @@ details[open]>summary{border-radius:0}
 </style>
 <script>
 // ===== Conta e banco na nuvem (Supabase) =====
-const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-17.2049";
+const SB_URL="https://jgzavuaylwnsrixwknzm.supabase.co",SB_KEY="sb_publishable_Sq9ZmY4oSnrNXiYfnjXGvw_Lrhpq7yK",APPV="2026-12-19.1247";
 let SB=null,SB_USER=null,_sbCh=null,DONO=null;
 function sbCol(uid){
  const subs={};
@@ -774,6 +774,11 @@ body.tab-pap #view .w tbody td[data-l="Devendo"].r,body.tab-pap #view .w tbody t
 body.dark .bol-card,body.dark .bol-it,html.dark .bol-card,html.dark .bol-it{background:#1f2b33;border-color:#2f3d47}
 .bol-acts button span{white-space:nowrap}
 .bol-res span{display:block}
+/* botao esperando o 2o clique */
+button.cc-conf,.st button.pill.cc-conf{background:#f59e0b!important;color:#1f1300!important;border-color:#b45309!important;box-shadow:0 0 0 3px rgba(245,158,11,.35)!important;animation:cc-conf 1s ease-in-out infinite}
+.st button.pill.cc-conf{padding-left:2px!important;padding-right:2px!important;letter-spacing:-.2px}
+@keyframes cc-conf{50%{box-shadow:0 0 0 6px rgba(245,158,11,.12)}}
+@media (prefers-reduced-motion:reduce){button.cc-conf{animation:none!important}}
 </style>
 </head><body><main>
 <aside id="side"><div class="brand"><img class="cc-logo" src="favicon.png" alt="" width="34" height="34">Controle Completo</div><div id="acct"></div><div id="fold"></div><div id="sync"></div><div class="sep"></div><nav class="tabs" id="tabs"></nav></aside>
@@ -1781,6 +1786,18 @@ V["Bolinha de Natal"]=function(){const its=BOL.its,dd=String(BOL.d).replace(".",
  </aside></div>`};
 (function(){const _a=typeof ccAfter=="function"?ccAfter:null;window.ccAfter=function(){if(_a)_a();if(tab=="Bolinha de Natal"){bolPrev();bolResumo();bolFolha();document.querySelectorAll(".bol-cv").forEach(bolDrag);
  const dz=document.querySelector(".bol-drop");if(dz&&!dz._d){dz._d=1;dz.ondragover=e=>{e.preventDefault();dz.classList.add("on")};dz.ondragleave=()=>dz.classList.remove("on");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("on");bolAdd({files:e.dataTransfer.files,value:""})}}}}})();
+
+// ---------- Dois cliques para confirmar: Produção (A fazer), Pagamento (Pago) e Entrega (Entregue) ----------
+// 1º clique arma o botão ("Confirmar?"); 2º clique, em até 4 s, grava. Vale nas abas Encomendas, Finalizados, Pedidos e Produzir.
+let _ccArm=null;
+function ccDesarma(){const a=_ccArm;_ccArm=null;if(!a)return;clearTimeout(a.h);if(a.b.isConnected){a.b.classList.remove("cc-conf");a.b.textContent=a.txt;a.b.style.minWidth=a.mw}}
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[onclick]");
+ if(!b||!/^\s*(tg|pedAct)\(/.test(b.getAttribute("onclick"))){ccDesarma();return}
+ if(_ccArm&&_ccArm.b===b){if(Date.now()-_ccArm.t<350){e.preventDefault();e.stopImmediatePropagation();return} // toque duplo sem querer não vale
+  clearTimeout(_ccArm.h);_ccArm=null;return}
+ e.preventDefault();e.stopImmediatePropagation();ccDesarma();
+ _ccArm={b,txt:b.textContent,mw:b.style.minWidth,t:Date.now(),h:setTimeout(ccDesarma,4000)};
+ b.style.minWidth=b.offsetWidth+"px";b.textContent="Confirmar?";b.classList.add("cc-conf")},true);
 
 draw();
 sbStart();
